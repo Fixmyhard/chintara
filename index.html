@@ -1555,6 +1555,53 @@
       color: #f4eaff
     }
 
+    .coin-float {
+      display: none;
+      position: fixed;
+      top: 16px;
+      right: 18px;
+      z-index: 25;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border: 1px solid #f8df9a88;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #33294fef, #554078ed);
+      color: #fff2c5;
+      box-shadow: 0 8px 28px #090b1f66;
+      backdrop-filter: blur(14px);
+      font-size: .95rem;
+      pointer-events: none;
+    }
+
+    #game.active .coin-float { display: flex; }
+
+    .coin-float strong { font-size: 1.05rem; color: #fff; font-variant-numeric: tabular-nums; }
+
+    .coin-delta {
+      position: absolute;
+      right: 12px;
+      top: 100%;
+      color: #ffb9c9;
+      font-weight: 800;
+      opacity: 0;
+      white-space: nowrap;
+      text-shadow: 0 2px 8px #0008;
+    }
+
+    .coin-delta.show { animation: coinDeltaUp 1.1s ease-out forwards; }
+
+    @keyframes coinDeltaUp {
+      0% { opacity: 0; transform: translateY(-2px) scale(.9); }
+      15% { opacity: 1; }
+      75% { opacity: 1; }
+      100% { opacity: 0; transform: translateY(-24px) scale(1.05); }
+    }
+
+    @media (max-width: 600px) {
+      .coin-float { top: 10px; right: 10px; padding: 9px 13px; font-size: .85rem; }
+    }
+
     .game-tabs {
       display: flex;
       gap: 8px;
@@ -2359,24 +2406,30 @@
     }
 
     .game-toast {
-      position: sticky;
-      bottom: 8px;
-      margin: 12px auto 0;
+      position: fixed;
+      top: 76px;
+      right: 18px;
+      z-index: 24;
+      margin: 0;
       width: fit-content;
-      max-width: 100%;
-      padding: 9px 14px;
-      border-radius: 99px;
-      background: #f6e7ff;
+      max-width: min(340px, calc(100vw - 28px));
+      padding: 10px 14px;
+      border: 1px solid #ffffff35;
+      border-radius: 14px;
+      background: #e9ddff;
       color: #44365f;
       font-size: .82rem;
       font-weight: 700;
-      box-shadow: 0 5px 20px #0003;
+      box-shadow: 0 8px 24px #0004;
       display: none
     }
 
-    .game-toast.show {
-      display: block
-    }
+    .game-toast.show { display: block; animation: toastIn .2s ease-out; }
+    .game-toast.error { background: #ffe1e8; color: #8b304a; border-color: #ffc1d0; }
+
+    @keyframes toastIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (max-width: 600px) { .game-toast { top: 64px; right: 10px; } }
 
 
 
@@ -3007,6 +3060,7 @@ h1 em { color: #e58c61; }
     </section>
 
     <section id="game" class="screen" data-step="2">
+      <div class="coin-float" id="coinFloat" aria-live="polite">🪙 <strong id="floatingCoinCount">120</strong><span class="coin-delta" id="coinDelta"></span></div>
       <div class="section-head">
         <div class="kicker">your little universe</div>
         <h2>Cosmic Valley ✦</h2>
@@ -3174,7 +3228,7 @@ No matter where life takes us, some things are simply too precious to fade.</p>
     </div>
   </nav>
 
-  <footer>made with ♡ just for annetta</footer>
+  <footer>made with ♡ just for chintara</footer>
 
   <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Photo viewer">
     <div class="modal-inner">
@@ -3355,7 +3409,55 @@ No matter where life takes us, some things are simply too precious to fade.</p>
       function unlockPlots() { state.plots.forEach((p, i) => { if (i === 0) return; const needed = plotUnlocks[i]; if (state.level >= needed) p.unlocked = true }) }
       function unlockedPlotCount() { return state.plots.filter(p => p.unlocked).length }
       function cropUnlocked(c) { return !c.plotRequirement || unlockedPlotCount() >= c.plotRequirement }
-      function toast(msg) { const el = document.getElementById('gameToast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('show'), 3000) }
+      function toast(msg, type = '') {
+        const el = document.getElementById('gameToast');
+        el.textContent = msg;
+        el.classList.toggle('error', type === 'error');
+        el.classList.add('show');
+        clearTimeout(toast.timer);
+        toast.timer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      // Sound effects are synthesized in the browser, so they work without external MP3 files.
+      let sfxContext;
+      function playSfx(type) {
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          sfxContext = sfxContext || new AudioContextClass();
+          if (sfxContext.state === 'suspended') sfxContext.resume();
+          const now = sfxContext.currentTime;
+          const oscillator = sfxContext.createOscillator();
+          const gain = sfxContext.createGain();
+          oscillator.connect(gain);
+          gain.connect(sfxContext.destination);
+          if (type === 'error') {
+            oscillator.type = 'triangle';
+            oscillator.frequency.setValueAtTime(260, now);
+            oscillator.frequency.exponentialRampToValueAtTime(145, now + .19);
+            gain.gain.setValueAtTime(.0001, now);
+            gain.gain.exponentialRampToValueAtTime(.16, now + .015);
+            gain.gain.exponentialRampToValueAtTime(.0001, now + .22);
+            oscillator.start(now); oscillator.stop(now + .23);
+          } else {
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(660, now);
+            oscillator.frequency.setValueAtTime(880, now + .08);
+            gain.gain.setValueAtTime(.0001, now);
+            gain.gain.exponentialRampToValueAtTime(.13, now + .015);
+            gain.gain.exponentialRampToValueAtTime(.0001, now + .2);
+            oscillator.start(now); oscillator.stop(now + .21);
+          }
+        } catch (error) { /* Audio is optional; the game remains playable if unavailable. */ }
+      }
+
+      function showCoinDelta(amount) {
+        const delta = document.getElementById('coinDelta');
+        delta.textContent = `${amount < 0 ? '−' : '+'}${Math.abs(amount)} 🪙`;
+        delta.classList.remove('show');
+        void delta.offsetWidth;
+        delta.classList.add('show');
+      }
       function fmtTime(ms) { if (ms <= 0) return 'Ready!'; const s = Math.ceil(ms / 1000); return s >= 60 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${s}s` }
       function cropById(id) { return crops.find(c => c.id === id) }
       function growth(plot) { if (!plot.crop) return 0; const c = cropById(plot.crop); const elapsed = Math.max(0, Date.now() - plot.plantedAt); const bonus = plot.wateredAt >= plot.plantedAt ? 0.20 : 0; return Math.min(1, elapsed / (c.time * (1 - bonus))) }
@@ -3374,7 +3476,7 @@ No matter where life takes us, some things are simply too precious to fade.</p>
         document.getElementById('seedShop').innerHTML = crops.map(c => {
           const unlocked = cropUnlocked(c);
           const requirement = c.plotRequirement ? `Unlock at ${c.plotRequirement}/18 plots` : `${Math.round(c.time / 1000)} sec · Sell ${c.sell} coins`;
-          return `<div class="shop-item ${unlocked ? '' : 'crop-locked'}"><div class="seed">${unlocked ? c.emoji : '🔒'}</div><strong>${c.name}</strong><small>${requirement}<br><span class="owned-count">Owned: ${seedCount(c.id)} seed(s)</span></small>${unlocked ? `<button data-buy="${c.id}" ${state.coins < c.cost ? 'disabled title="Not enough coins"' : ''}>Buy seed · ${c.cost} 🪙</button>` : `<button disabled>Locked · ${c.plotRequirement}/18 plots</button>`}</div>`;
+          return `<div class="shop-item ${unlocked ? '' : 'crop-locked'}"><div class="seed">${unlocked ? c.emoji : '🔒'}</div><strong>${c.name}</strong><small>${requirement}<br><span class="owned-count">Owned: ${seedCount(c.id)} seed(s)</span></small>${unlocked ? `<button data-buy="${c.id}" title="${state.coins < c.cost ? 'Not enough coins' : 'Buy seed'}">Buy seed · ${c.cost} 🪙</button>` : `<button disabled>Locked · ${c.plotRequirement}/18 plots</button>`}</div>`;
         }).join('');
         document.getElementById('produceInventory').textContent = 'Harvest basket: ' + (Object.entries(state.produce).filter(x => x[1] > 0).map(([id, n]) => { const c = cropById(id); return c ? `${c.emoji} ${c.name} ×${n}` : '' }).filter(Boolean).join(' · ') || 'empty');
         document.getElementById('sellProduce').disabled = !Object.values(state.produce).some(n => n > 0);
@@ -3428,7 +3530,7 @@ No matter where life takes us, some things are simply too precious to fade.</p>
       function renderCards() { const grid = document.getElementById('collectionGrid'); const total = Object.values(state.cards).reduce((a, b) => a + b, 0); document.getElementById('cardCount').textContent = total; grid.innerHTML = photoFiles.map((src, i) => { const count = state.cards[i] || 0; const artwork = count ? `<img src="${src}" alt="Legendary memory card ${i + 1}">` : `<div class="card-unknown" aria-label="Belum ditemukan">?</div>`; return `<button class="card-tile ${count ? 'is-discovered' : 'is-unknown'}" data-card="${i}" ${count ? '' : 'disabled aria-disabled="true"'}><div class="photo-card">${artwork}</div><div class="card-name">Memory ${String(i + 1).padStart(2, '0')}</div><div class="card-rarity">${count ? 'LEGENDARY · ×' + count : 'NOT DISCOVERED'}</div></button>` }).join('') }
       const questDefs = [{ id: 'plant3', name: 'Little Gardener', desc: 'Plant 3 crops', target: 3, reward: 35, xp: 20, stat: 'planted' }, { id: 'harvest3', name: 'First Harvests', desc: 'Harvest 3 crops', target: 3, reward: 45, xp: 25, stat: 'harvests' }, { id: 'sell2', name: 'Market Day', desc: 'Sell produce 2 times', target: 2, reward: 40, xp: 20, stat: 'sales' }, { id: 'care3', name: 'Best Dino Friend', desc: 'Care for your dino 3 times', target: 3, reward: 35, xp: 25, stat: 'care' }];
       function renderQuests() { document.getElementById('questList').innerHTML = questDefs.map(q => { const done = state.stats[q.stat] >= q.target, claimed = !!state.claimed[q.id]; return `<div class="quest"><div><strong>${q.name}</strong><small>${q.desc} · ${Math.min(state.stats[q.stat], q.target)}/${q.target}</small></div><button data-quest="${q.id}" ${!done || claimed ? 'disabled' : ''}>${claimed ? 'Claimed ✓' : `Claim +${q.reward} 🪙`}</button></div>` }).join('') }
-      function renderAll() { renderAlbum(); document.getElementById('coinCount').textContent = state.coins; document.getElementById('xpCount').textContent = state.xp; document.getElementById('seedCount').textContent = seedCount(); document.getElementById('levelLabel').textContent = `Valley Keeper · Level ${state.level}`; renderFarm(); renderInventory(); renderPet(); renderCards(); renderQuests(); renderTrailHud(); save() }
+      function renderAll() { renderAlbum(); document.getElementById('coinCount').textContent = state.coins; document.getElementById('floatingCoinCount').textContent = state.coins; document.getElementById('xpCount').textContent = state.xp; document.getElementById('seedCount').textContent = seedCount(); document.getElementById('levelLabel').textContent = `Valley Keeper · Level ${state.level}`; renderFarm(); renderInventory(); renderPet(); renderCards(); renderQuests(); renderTrailHud(); save() }
       function launchLegendaryConfetti(box) {
         box.querySelectorAll('.reveal-confetti').forEach(node => node.remove());
         const pieces = 90;
@@ -3472,33 +3574,29 @@ No matter where life takes us, some things are simply too precious to fade.</p>
       document.getElementById('plantPicker').addEventListener('click', e => { if (e.target.id === 'plantPicker') closePlantPicker(); const choice = e.target.closest('[data-choose-crop]'); if (!choice || pendingPlantIndex === null) return; const c = cropById(choice.dataset.chooseCrop), idx = pendingPlantIndex; if (!c || seedCount(c.id) < 1) { if (c) toast(`You need a ${c.name} seed to plant this crop.`); return } state.seeds[c.id]--; state.plots[idx] = { ...state.plots[idx], crop: c.id, plantedAt: Date.now(), wateredAt: 0 }; state.stats.planted++; addXp(2); closePlantPicker(); toast(`${c.name} planted! It will grow over time 🌱`); renderAll() });
       document.getElementById('plotGrid').addEventListener('click', e => { const plant = e.target.closest('[data-plant]'), water = e.target.closest('[data-water]'), harvest = e.target.closest('[data-harvest]'), fertilize = e.target.closest('[data-fertilize]'); if (plant) { openPlantPicker(+plant.dataset.plant) } if (water) { const p = state.plots[+water.dataset.water]; if (p.wateredAt < p.plantedAt) { p.wateredAt = Date.now(); toast('Watered! Growth time reduced by 20% 💧'); renderAll() } } if (fertilize) { const p = state.plots[+fertilize.dataset.fertilize], c = cropById(p.crop); if (p && c && state.fertilizer > 0 && growth(p) < 1) { p.plantedAt -= c.time * .25; state.fertilizer--; toast(`${c.name} received a Lunar Fertilizer boost! 🧪`); renderAll() } } if (harvest) { const p = state.plots[+harvest.dataset.harvest], c = cropById(p.crop); if (!c || growth(p) < 1) return; state.produce[c.id] = (state.produce[c.id] || 0) + 1; state.stats.harvests++; addXp(c.xp); p.crop = null; p.plantedAt = 0; p.wateredAt = 0; toast(`Harvested ${c.name}! +${c.xp} XP. A memory card might appear…`); if (Math.random() < .32) revealCard(); renderAll() } });
       document.getElementById('seedShop').addEventListener('click', e => {
-    const b = e.target.closest('[data-buy]');
-    if (!b) return;
+        const b = e.target.closest('[data-buy]');
+        if (!b) return;
 
-    const c = cropById(b.dataset.buy);
+        const c = cropById(b.dataset.buy);
+        if (!c || !cropUnlocked(c)) {
+          toast('Unlock more farm plots to access rare seeds.', 'error');
+          return;
+        }
 
-    if (!c || !cropUnlocked(c)) {
-        toast('Unlock more farm plots to access rare seeds.');
-        return;
-    }
+        if (state.coins < c.cost) {
+          const missing = c.cost - state.coins;
+          playSfx('error');
+          toast(`Koin tidak cukup! Kurang ${missing} 🪙 untuk membeli ${c.name}.`, 'error');
+          return;
+        }
 
-    if (state.coins < c.cost) {
-        const errorSound = new Audio('error.mp3');
-        errorSound.play().catch(() => {});
-
-        toast('Not enough coins. Sell your harvest first!');
-        return;
-    }
-
-    const coinSound = new Audio('coindrop.mp3');
-    coinSound.play().catch(() => {});
-
-    state.coins -= c.cost;
-    addSeeds(c.id, 1);
-
-    toast(`${c.name} seed added to your seed bag.`);
-    renderAll();
-});
+        playSfx('coin');
+        state.coins -= c.cost;
+        addSeeds(c.id, 1);
+        renderAll();
+        showCoinDelta(-c.cost);
+        toast(`${c.name} berhasil dibeli · −${c.cost} 🪙`);
+      });
       document.getElementById('inventoryGrid').addEventListener('click', e => { const b = e.target.closest('[data-use-crop]'); if (!b) return; const c = cropById(b.dataset.useCrop); if (!c || !cropUnlocked(c) || (state.produce[c.id] || 0) < 1) return; state.produce[c.id]--; state.pet.hunger = Math.min(100, state.pet.hunger + (c.use.hunger || 0)); state.pet.happy = Math.min(100, state.pet.happy + (c.use.happy || 0)); state.pet.careXp += c.use.careXp || 0; state.stats.care++; addXp(Math.max(2, Math.floor((c.use.careXp || 0) / 3))); toast(`${c.name} used! Your dino enjoyed it. 🦕`); renderAll() });
       document.getElementById('craftFertilizer').addEventListener('click', () => { if (unlockedPlotCount() < 9) return; if ((state.produce.moonberry || 0) < 2 || (state.produce.starcarrot || 0) < 1) { toast('Need 2 Moonberries and 1 Star Carrot to craft.'); return } state.produce.moonberry -= 2; state.produce.starcarrot -= 1; state.fertilizer = (state.fertilizer || 0) + 1; toast('Lunar Fertilizer crafted! Use it on a growing crop. 🧪'); renderAll() });
       document.getElementById('sellProduce').addEventListener('click', () => { let earned = 0, items = 0; for (const [id, n] of Object.entries(state.produce)) { const c = cropById(id); if (!c) continue; earned += c.sell * n; items += n; state.produce[id] = 0 } if (!items) return; state.coins += earned; state.stats.sales++; addXp(items * 5); toast(`Sold ${items} harvest item(s) for ${earned} coins! 🪙`); renderAll() });

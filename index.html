@@ -2840,6 +2840,63 @@ h1 em { color: #e58c61; }
   }
 }
 
+
+    /* Album: photo slots stay hidden until the matching photocard is collected. */
+    .polaroid {
+      padding-bottom: 11px;
+      overflow: visible;
+    }
+    .polaroid.is-locked {
+      cursor: not-allowed;
+      background: linear-gradient(145deg, #fff7ed, #eee7fb);
+      box-shadow: 0 12px 30px rgba(85, 67, 103, .18);
+    }
+    .polaroid .photo {
+      position: relative;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(255,255,255,.9), transparent 27%),
+        linear-gradient(145deg, #f5c49b, #e8c9e8 58%, #c9d8f4);
+    }
+    .polaroid.is-locked .photo {
+      filter: blur(7px) saturate(.55);
+      opacity: .28;
+    }
+    .polaroid .album-lock {
+      position: absolute;
+      left: 11px;
+      right: 11px;
+      top: 11px;
+      aspect-ratio: 4/4.5;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: clamp(2.4rem, 7vw, 4rem);
+      font-weight: 700;
+      text-shadow: 0 4px 18px rgba(80, 57, 91, .35);
+      background: linear-gradient(145deg, rgba(239, 166, 116, .35), rgba(158, 137, 202, .38));
+      border-radius: 2px;
+      pointer-events: none;
+    }
+    .polaroid.is-unlocked .album-lock { display: none; }
+    .polaroid.is-unlocked .photo { opacity: 1; filter: none; }
+    .polaroid.is-locked::after {
+      content: 'LOCKED';
+      position: absolute;
+      left: 50%;
+      bottom: 17px;
+      transform: translateX(-50%);
+      color: #8b789d;
+      font-size: .62rem;
+      font-weight: 800;
+      letter-spacing: .18em;
+      pointer-events: none;
+    }
+    .polaroid.is-unlocked { cursor: zoom-in; }
+    .polaroid.is-unlocked::after { content: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      .polaroid.is-unlocked { animation: photoFloat 6s ease-in-out infinite; }
+      .polaroid.is-locked { transition: opacity .3s, transform .3s, box-shadow .3s; }
+    }
 </style>
 </head>
 
@@ -2893,41 +2950,58 @@ h1 em { color: #e58c61; }
       <div class="album">
         <button class="polaroid" data-index="0"><span class="tape"></span><img class="photo" src="assets/foto1.jpg"
             alt="Foto kenangan 1">
-          <div class="caption">a lovely person</div>
         </button>
         <button class="polaroid" data-index="1"><span class="tape"></span><img class="photo" src="assets/foto2.jpg"
             alt="Foto kenangan 2">
-          <div class="caption">your beautiful lips</div>
         </button>
         <button class="polaroid" data-index="2"><span class="tape"></span><img class="photo" src="assets/foto3.jpg"
             alt="Foto kenangan 3">
-          <div class="caption">one to remember</div>
         </button>
         <button class="polaroid" data-index="3"><span class="tape"></span><img class="photo" src="assets/foto4.jpg"
             alt="Foto kenangan 4">
-          <div class="caption">just because ♡</div>
         </button>
         <button class="polaroid" data-index="4"><span class="tape"></span><img class="photo" src="assets/foto5.jpg"
             alt="Foto kenangan 5">
-          <div class="caption">my favorite person</div>
         </button>
         <button class="polaroid" data-index="5"><span class="tape"></span><img class="photo" src="assets/foto6.jpg"
             alt="Foto kenangan 6">
-          <div class="caption">one of a kind</div>
         </button>
         <button class="polaroid" data-index="6"><span class="tape"></span><img class="photo" src="assets/foto7.jpg"
             alt="Foto kenangan 7">
-          <div class="caption">forever in my memories</div>
         </button>
         <button class="polaroid" data-index="7"><span class="tape"></span><img class="photo" src="assets/foto8.jpg"
             alt="Foto kenangan 8">
-          <div class="caption">a little piece of happiness</div>
         </button>
-        <!-- TAMBAH FOTO ALBUM DI SINI:
-             Duplikat satu blok <button class="polaroid"> di atas.
-             Ganti data-index menjadi 4, 5, 6, ... secara berurutan.
-             Ganti src menjadi assets/foto5.jpg, assets/foto6.jpg, ...
-             Samakan juga urutannya pada array photoFiles di bagian JavaScript bawah. -->
+        <button class="polaroid" data-index="8"><span class="tape"></span><img class="photo" src="assets/foto9.jpg"
+            alt="Foto kenangan 9">
+        </button>
+        <button class="polaroid" data-index="9"><span class="tape"></span><img class="photo" src="assets/foto10.jpg"
+            alt="Foto kenangan 10">
+        </button>
+        <button class="polaroid" data-index="10"><span class="tape"></span><img class="photo" src="assets/foto11.jpg"
+            alt="Foto kenangan 11">
+        </button>
+        <button class="polaroid" data-index="11"><span class="tape"></span><img class="photo" src="assets/foto12.jpg"
+            alt="Foto kenangan 12">
+        </button>
+        <button class="polaroid" data-index="12"><span class="tape"></span><img class="photo" src="assets/foto13.jpg"
+            alt="Foto kenangan 13">
+        </button>
+        <button class="polaroid" data-index="13"><span class="tape"></span><img class="photo" src="assets/foto14.jpg"
+            alt="Foto kenangan 14">
+        </button>
+        <button class="polaroid" data-index="14"><span class="tape"></span><img class="photo" src="assets/foto15.jpg"
+            alt="Foto kenangan 15">
+        </button>
+        <button class="polaroid" data-index="15"><span class="tape"></span><img class="photo" src="assets/foto16.jpg"
+            alt="Foto kenangan 16">
+        </button>
+        <!-- TAMBAH SLOT FOTO ALBUM DI SINI:
+             1) Duplikat satu blok .polaroid dan lanjutkan data-index secara berurutan.
+             2) Tambahkan path foto yang sama di array photoFiles.
+             3) Tambahkan file foto ke folder assets.
+             4) Foto akan otomatis tampil setelah photocard dengan index yang sama dimiliki.
+             Jangan tambahkan caption/title; album memakai tampilan foto saja. -->
       </div>
       <div class="screen-action"><button class="pill" type="button" data-go="2">Next · Cosmic Valley ✦</button></div>
     </section>
@@ -3137,16 +3211,44 @@ No matter where life takes us, some things are simply too precious to fade.</p>
       'assets/foto5.jpg',
       'assets/foto6.jpg',
       'assets/foto7.jpg',
-      'assets/foto8.jpg'
+      'assets/foto8.jpg',
+      'assets/foto9.jpg',
+      'assets/foto10.jpg',
+      'assets/foto11.jpg',
+      'assets/foto12.jpg',
+      'assets/foto13.jpg',
+      'assets/foto14.jpg',
+      'assets/foto15.jpg',
+      'assets/foto16.jpg'
     ];
     const modal = document.getElementById('modal'), modalImage = document.getElementById('modalImage'), modalCount = document.getElementById('modalCount');
     let currentPhoto = 0;
-    function showPhoto(i) { currentPhoto = (i + photoFiles.length) % photoFiles.length; modalImage.src = photoFiles[currentPhoto]; modalCount.textContent = `${currentPhoto + 1} / ${photoFiles.length}`; modal.classList.add('open'); document.body.style.overflow = 'hidden' }
+    // Diisi ulang oleh renderAlbum() berdasarkan photocard yang sudah dimiliki.
+    let unlockedAlbumIndices = [];
+    function showPhoto(i) {
+      if (!unlockedAlbumIndices.length) return;
+      let position = unlockedAlbumIndices.indexOf(i);
+      if (position < 0) position = 0;
+      currentPhoto = unlockedAlbumIndices[position];
+      modalImage.src = photoFiles[currentPhoto];
+      modalCount.textContent = `${position + 1} / ${unlockedAlbumIndices.length}`;
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function stepPhoto(direction) {
+      if (!unlockedAlbumIndices.length) return;
+      let position = unlockedAlbumIndices.indexOf(currentPhoto);
+      position = (position + direction + unlockedAlbumIndices.length) % unlockedAlbumIndices.length;
+      showPhoto(unlockedAlbumIndices[position]);
+    }
     function closePhoto() { modal.classList.remove('open'); document.body.style.overflow = '' }
-    document.querySelectorAll('.polaroid').forEach(card => card.addEventListener('click', () => showPhoto(Number(card.dataset.index))));
+    document.querySelectorAll('.polaroid').forEach(card => card.addEventListener('click', () => {
+      if (card.classList.contains('is-locked')) return;
+      showPhoto(Number(card.dataset.index));
+    }));
     document.getElementById('closeModal').addEventListener('click', closePhoto);
-    document.getElementById('prevPhoto').addEventListener('click', () => showPhoto(currentPhoto - 1));
-    document.getElementById('nextPhoto').addEventListener('click', () => showPhoto(currentPhoto + 1));
+    document.getElementById('prevPhoto').addEventListener('click', () => stepPhoto(-1));
+    document.getElementById('nextPhoto').addEventListener('click', () => stepPhoto(1));
     modal.addEventListener('click', e => { if (e.target === modal) closePhoto() });
     document.addEventListener('keydown', e => { if (!modal.classList.contains('open')) return; if (e.key === 'Escape') closePhoto(); if (e.key === 'ArrowLeft') showPhoto(currentPhoto - 1); if (e.key === 'ArrowRight') showPhoto(currentPhoto + 1) });
     document.getElementById('openAlbum').addEventListener('click', () => showStep(1));
@@ -3293,10 +3395,40 @@ No matter where life takes us, some things are simply too precious to fade.</p>
         document.getElementById('inventoryGrid').innerHTML = items.join('') || '<div class="inventory-empty">Your inventory is empty. Plant and harvest something first! 🌱</div>';
       }
       function renderPet() { const p = state.pet; const stages = [{ name: 'Tiny Hatchling', min: 0, size: '2.3rem' }, { name: 'Baby Dino', min: 40, size: '3.7rem' }, { name: 'Juvenile Dino', min: 110, size: '5.2rem' }, { name: 'Adult Guardian', min: 230, size: '7rem' }, { name: 'Ancient Giant', min: 400, size: '9rem' }]; let stage = stages.filter(s => p.careXp >= s.min).at(-1); const next = stages.find(s => s.min > p.careXp); const progress = next ? ((p.careXp - stage.min) / (next.min - stage.min)) * 100 : 100; document.getElementById('dinoStage').textContent = stage.name; document.getElementById('dinoLevel').textContent = `Growth level ${stages.indexOf(stage) + 1} · ${p.careXp} care XP`; document.getElementById('dinoMeter').style.width = progress + '%'; document.getElementById('dinoProgress').textContent = next ? `${p.careXp - stage.min} / ${next.min - stage.min} to next stage` : 'Fully grown · Ancient Giant'; const d = document.getElementById('dinoWalker'); d.style.setProperty('--dino-size', stage.size); d.style.fontSize = stage.size; document.getElementById('hungerMeter').style.width = p.hunger + '%'; document.getElementById('happyMeter').style.width = p.happy + '%'; document.getElementById('feedDino').disabled = state.coins < 8; document.getElementById('petSpeech').textContent = p.hunger < 30 ? 'I am hungry… 🍓' : p.happy < 30 ? 'Play with me? 🥺' : 'I love our little valley! ♡' }
+      function renderAlbum() {
+        const slots = document.querySelectorAll('.album .polaroid');
+        unlockedAlbumIndices = [];
+        slots.forEach(card => {
+          const index = Number(card.dataset.index);
+          const owned = (Number(state.cards[index]) || 0) > 0 && !!photoFiles[index];
+          const img = card.querySelector('.photo');
+          let lock = card.querySelector('.album-lock');
+          if (!lock) {
+            lock = document.createElement('span');
+            lock.className = 'album-lock';
+            lock.setAttribute('aria-hidden', 'true');
+            lock.textContent = '?';
+            card.appendChild(lock);
+          }
+          card.classList.toggle('is-locked', !owned);
+          card.classList.toggle('is-unlocked', owned);
+          card.disabled = !owned;
+          if (owned) {
+            img.src = photoFiles[index];
+            img.alt = `Foto kenangan ${index + 1}`;
+            card.setAttribute('aria-label', `Buka foto kenangan ${index + 1}`);
+            unlockedAlbumIndices.push(index);
+          } else {
+            img.removeAttribute('src');
+            img.alt = 'Foto terkunci';
+            card.setAttribute('aria-label', `Foto ${index + 1} masih terkunci`);
+          }
+        });
+      }
       function renderCards() { const grid = document.getElementById('collectionGrid'); const total = Object.values(state.cards).reduce((a, b) => a + b, 0); document.getElementById('cardCount').textContent = total; grid.innerHTML = photoFiles.map((src, i) => { const count = state.cards[i] || 0; const artwork = count ? `<img src="${src}" alt="Legendary memory card ${i + 1}">` : `<div class="card-unknown" aria-label="Belum ditemukan">?</div>`; return `<button class="card-tile ${count ? 'is-discovered' : 'is-unknown'}" data-card="${i}" ${count ? '' : 'disabled aria-disabled="true"'}><div class="photo-card">${artwork}</div><div class="card-name">Memory ${String(i + 1).padStart(2, '0')}</div><div class="card-rarity">${count ? 'LEGENDARY · ×' + count : 'NOT DISCOVERED'}</div></button>` }).join('') }
       const questDefs = [{ id: 'plant3', name: 'Little Gardener', desc: 'Plant 3 crops', target: 3, reward: 35, xp: 20, stat: 'planted' }, { id: 'harvest3', name: 'First Harvests', desc: 'Harvest 3 crops', target: 3, reward: 45, xp: 25, stat: 'harvests' }, { id: 'sell2', name: 'Market Day', desc: 'Sell produce 2 times', target: 2, reward: 40, xp: 20, stat: 'sales' }, { id: 'care3', name: 'Best Dino Friend', desc: 'Care for your dino 3 times', target: 3, reward: 35, xp: 25, stat: 'care' }];
       function renderQuests() { document.getElementById('questList').innerHTML = questDefs.map(q => { const done = state.stats[q.stat] >= q.target, claimed = !!state.claimed[q.id]; return `<div class="quest"><div><strong>${q.name}</strong><small>${q.desc} · ${Math.min(state.stats[q.stat], q.target)}/${q.target}</small></div><button data-quest="${q.id}" ${!done || claimed ? 'disabled' : ''}>${claimed ? 'Claimed ✓' : `Claim +${q.reward} 🪙`}</button></div>` }).join('') }
-      function renderAll() { document.getElementById('coinCount').textContent = state.coins; document.getElementById('xpCount').textContent = state.xp; document.getElementById('seedCount').textContent = seedCount(); document.getElementById('levelLabel').textContent = `Valley Keeper · Level ${state.level}`; renderFarm(); renderInventory(); renderPet(); renderCards(); renderQuests(); renderTrailHud(); save() }
+      function renderAll() { renderAlbum(); document.getElementById('coinCount').textContent = state.coins; document.getElementById('xpCount').textContent = state.xp; document.getElementById('seedCount').textContent = seedCount(); document.getElementById('levelLabel').textContent = `Valley Keeper · Level ${state.level}`; renderFarm(); renderInventory(); renderPet(); renderCards(); renderQuests(); renderTrailHud(); save() }
       function launchLegendaryConfetti(box) {
         box.querySelectorAll('.reveal-confetti').forEach(node => node.remove());
         const pieces = 90;
@@ -3339,7 +3471,34 @@ No matter where life takes us, some things are simply too precious to fade.</p>
       document.getElementById('closePlantPicker').addEventListener('click', closePlantPicker);
       document.getElementById('plantPicker').addEventListener('click', e => { if (e.target.id === 'plantPicker') closePlantPicker(); const choice = e.target.closest('[data-choose-crop]'); if (!choice || pendingPlantIndex === null) return; const c = cropById(choice.dataset.chooseCrop), idx = pendingPlantIndex; if (!c || seedCount(c.id) < 1) { if (c) toast(`You need a ${c.name} seed to plant this crop.`); return } state.seeds[c.id]--; state.plots[idx] = { ...state.plots[idx], crop: c.id, plantedAt: Date.now(), wateredAt: 0 }; state.stats.planted++; addXp(2); closePlantPicker(); toast(`${c.name} planted! It will grow over time 🌱`); renderAll() });
       document.getElementById('plotGrid').addEventListener('click', e => { const plant = e.target.closest('[data-plant]'), water = e.target.closest('[data-water]'), harvest = e.target.closest('[data-harvest]'), fertilize = e.target.closest('[data-fertilize]'); if (plant) { openPlantPicker(+plant.dataset.plant) } if (water) { const p = state.plots[+water.dataset.water]; if (p.wateredAt < p.plantedAt) { p.wateredAt = Date.now(); toast('Watered! Growth time reduced by 20% 💧'); renderAll() } } if (fertilize) { const p = state.plots[+fertilize.dataset.fertilize], c = cropById(p.crop); if (p && c && state.fertilizer > 0 && growth(p) < 1) { p.plantedAt -= c.time * .25; state.fertilizer--; toast(`${c.name} received a Lunar Fertilizer boost! 🧪`); renderAll() } } if (harvest) { const p = state.plots[+harvest.dataset.harvest], c = cropById(p.crop); if (!c || growth(p) < 1) return; state.produce[c.id] = (state.produce[c.id] || 0) + 1; state.stats.harvests++; addXp(c.xp); p.crop = null; p.plantedAt = 0; p.wateredAt = 0; toast(`Harvested ${c.name}! +${c.xp} XP. A memory card might appear…`); if (Math.random() < .32) revealCard(); renderAll() } });
-      document.getElementById('seedShop').addEventListener('click', e => { const b = e.target.closest('[data-buy]'); if (!b) return; const c = cropById(b.dataset.buy); if (!c || !cropUnlocked(c)) { toast('Unlock more farm plots to access rare seeds.'); return } if (state.coins < c.cost) { toast('Not enough coins. Sell your harvest first!'); return } state.coins -= c.cost; addSeeds(c.id, 1); toast(`${c.name} seed added to your seed bag.`); renderAll() });
+      document.getElementById('seedShop').addEventListener('click', e => {
+    const b = e.target.closest('[data-buy]');
+    if (!b) return;
+
+    const c = cropById(b.dataset.buy);
+
+    if (!c || !cropUnlocked(c)) {
+        toast('Unlock more farm plots to access rare seeds.');
+        return;
+    }
+
+    if (state.coins < c.cost) {
+        const errorSound = new Audio('error.mp3');
+        errorSound.play().catch(() => {});
+
+        toast('Not enough coins. Sell your harvest first!');
+        return;
+    }
+
+    const coinSound = new Audio('coindrop.mp3');
+    coinSound.play().catch(() => {});
+
+    state.coins -= c.cost;
+    addSeeds(c.id, 1);
+
+    toast(`${c.name} seed added to your seed bag.`);
+    renderAll();
+});
       document.getElementById('inventoryGrid').addEventListener('click', e => { const b = e.target.closest('[data-use-crop]'); if (!b) return; const c = cropById(b.dataset.useCrop); if (!c || !cropUnlocked(c) || (state.produce[c.id] || 0) < 1) return; state.produce[c.id]--; state.pet.hunger = Math.min(100, state.pet.hunger + (c.use.hunger || 0)); state.pet.happy = Math.min(100, state.pet.happy + (c.use.happy || 0)); state.pet.careXp += c.use.careXp || 0; state.stats.care++; addXp(Math.max(2, Math.floor((c.use.careXp || 0) / 3))); toast(`${c.name} used! Your dino enjoyed it. 🦕`); renderAll() });
       document.getElementById('craftFertilizer').addEventListener('click', () => { if (unlockedPlotCount() < 9) return; if ((state.produce.moonberry || 0) < 2 || (state.produce.starcarrot || 0) < 1) { toast('Need 2 Moonberries and 1 Star Carrot to craft.'); return } state.produce.moonberry -= 2; state.produce.starcarrot -= 1; state.fertilizer = (state.fertilizer || 0) + 1; toast('Lunar Fertilizer crafted! Use it on a growing crop. 🧪'); renderAll() });
       document.getElementById('sellProduce').addEventListener('click', () => { let earned = 0, items = 0; for (const [id, n] of Object.entries(state.produce)) { const c = cropById(id); if (!c) continue; earned += c.sell * n; items += n; state.produce[id] = 0 } if (!items) return; state.coins += earned; state.stats.sales++; addXp(items * 5); toast(`Sold ${items} harvest item(s) for ${earned} coins! 🪙`); renderAll() });

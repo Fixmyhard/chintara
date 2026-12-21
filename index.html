@@ -3049,6 +3049,9 @@ h1 em { color: #e58c61; }
         <button class="polaroid" data-index="15"><span class="tape"></span><img class="photo" src="assets/foto16.jpg"
             alt="Foto kenangan 16">
         </button>
+        <button class="polaroid" data-index="16"><span class="tape"></span><img class="photo" src="assets/foto17.jpg"
+            alt="Foto kenangan 17">
+        </button>
         <!-- TAMBAH SLOT FOTO ALBUM DI SINI:
              1) Duplikat satu blok .polaroid dan lanjutkan data-index secara berurutan.
              2) Tambahkan path foto yang sama di array photoFiles.
@@ -3273,7 +3276,8 @@ No matter where life takes us, some things are simply too precious to fade.</p>
       'assets/foto13.jpg',
       'assets/foto14.jpg',
       'assets/foto15.jpg',
-      'assets/foto16.jpg'
+      'assets/foto16.jpg',
+      'assets/foto17.jpg'
     ];
     const modal = document.getElementById('modal'), modalImage = document.getElementById('modalImage'), modalCount = document.getElementById('modalCount');
     let currentPhoto = 0;
@@ -3553,7 +3557,7 @@ No matter where life takes us, some things are simply too precious to fade.</p>
         box.querySelectorAll('.reveal-confetti').forEach(node => node.remove());
       }
       function revealCard() {
-        const i = (() => { const unlocked = photoFiles.every((_, index) => index === 12 || (Number(state.cards[index]) || 0) > 0); const pool = photoFiles.map((_, index) => index).filter(index => index !== 12 || unlocked); return pool[Math.floor(Math.random() * pool.length)]; })();
+        const i = (() => { const unlocked = photoFiles.every((_, index) => index === 16 || (Number(state.cards[index]) || 0) > 0); const pool = photoFiles.map((_, index) => index).filter(index => index !== 12 || unlocked); return pool[Math.floor(Math.random() * pool.length)]; })();
         state.cards[i] = (state.cards[i] || 0) + 1;
         const sfx = document.getElementById('cardDropSfx');
         if (sfx) { try { sfx.currentTime = 0; const play = sfx.play(); if (play && play.catch) play.catch(() => { }); } catch (e) { } }

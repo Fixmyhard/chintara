@@ -3917,8 +3917,7 @@ No matter where life takes us, some things are simply too precious to fade.</p>
       const close = document.getElementById('greetingClose');
       if (!tree || !bubble || !message || !close) return;
       const notes = [
-        [
-    'Kamu itu seperti lampu kecil di malam musim dingin—bikin semuanya terasa lebih hangat. ♡',
+        'Kamu itu seperti lampu kecil di malam musim dingin—bikin semuanya terasa lebih hangat. ♡',
     'Pohon ini punya satu hadiah: pengingat kalau kamu pantas mendapat banyak hal baik. 🎁',
     'Jangan lupa istirahat, ya. Bahkan bintang pun perlu malam untuk bersinar. ✨',
     'Semoga hari ini membawa kejutan manis, tawa kecil, dan alasan baru untuk bahagia. ☁️',
@@ -3959,14 +3958,24 @@ No matter where life takes us, some things are simply too precious to fade.</p>
     'Semoga Natal kali ini membawa kehangatan yang tinggal lebih lama dari musim dingin. 🎄',
     'One little wish for you: may your smile never run out of reasons. ♡',
     'And just in case nobody told you today, I hope you know that you are wonderful. 🌻'
-]
-        
       ];
-      let last = -1, hideTimer;
+      // Shuffle-bag: every message is shown once before a new round starts.
+      let messageBag = [], lastMessageIndex = -1, hideTimer;
+      function refillMessageBag() {
+        messageBag = notes.map((_, index) => index);
+        for (let i = messageBag.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [messageBag[i], messageBag[j]] = [messageBag[j], messageBag[i]];
+        }
+        // Avoid repeating the final message from the previous round immediately.
+        if (messageBag.length > 1 && messageBag[messageBag.length - 1] === lastMessageIndex) {
+          [messageBag[0], messageBag[messageBag.length - 1]] = [messageBag[messageBag.length - 1], messageBag[0]];
+        }
+      }
       tree.addEventListener('click', () => {
-        let next;
-        do { next = Math.floor(Math.random() * notes.length); } while (notes.length > 1 && next === last);
-        last = next;
+        if (messageBag.length === 0) refillMessageBag();
+        const next = messageBag.pop();
+        lastMessageIndex = next;
         message.textContent = notes[next];
         bubble.classList.add('show');
         tree.classList.remove('is-excited');

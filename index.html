@@ -4,7 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f2c0cf">
+  <meta name="theme-color" content="#f5e8ff">
+  <meta name="color-scheme" content="light">
   <title>For Someone Special ♡</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap');
@@ -2950,11 +2951,132 @@ h1 em { color: #e58c61; }
       .polaroid.is-unlocked { animation: photoFloat 6s ease-in-out infinite; }
       .polaroid.is-locked { transition: opacity .3s, transform .3s, box-shadow .3s; }
     }
+
+/* ===== Christmas mini-event: decorative only, original theme stays intact ===== */
+:root { color-scheme: light; }
+html { color-scheme: light; }
+body {
+  background-color: #f5e8ff !important;
+  background-image: linear-gradient(135deg, #ffd6b3 0%, #f4d9ee 48%, #ded0ff 100%) !important;
+  background-attachment: scroll !important;
+}
+.page-bg {
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(255,177,119,.42), transparent 38%),
+    radial-gradient(ellipse at 88% 18%, rgba(194,158,232,.38), transparent 42%),
+    radial-gradient(ellipse at 52% 90%, rgba(255,204,164,.34), transparent 43%),
+    linear-gradient(135deg, #ffd6b3 0%, #f4d9ee 48%, #ded0ff 100%) !important;
+  background-size: 100% 100% !important;
+  animation: none !important;
+}
+.holiday-tree {
+  position: fixed;
+  left: max(12px, env(safe-area-inset-left));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 7;
+  width: 68px;
+  height: 86px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 52px;
+  filter: drop-shadow(0 5px 9px rgba(92,67,105,.22));
+  animation: holidayBob 3.8s ease-in-out infinite;
+  -webkit-tap-highlight-color: transparent;
+  pointer-events: auto;
+  transform-origin: 50% 85%;
+}
+.holiday-tree:focus-visible { outline: 3px solid rgba(173,125,206,.75); outline-offset: 5px; border-radius: 18px; }
+.holiday-tree.is-excited { animation: treeCelebrate .75s ease; }
+.holiday-greeting {
+  position: fixed; left: max(88px, calc(env(safe-area-inset-left) + 88px));
+  bottom: max(25px, calc(env(safe-area-inset-bottom) + 25px)); z-index: 8;
+  width: min(285px, calc(100vw - 112px)); padding: 13px 16px;
+  border: 1px solid rgba(255,255,255,.85); border-radius: 18px 18px 18px 5px;
+  background: rgba(255,250,255,.94); color: #795d89;
+  box-shadow: 0 10px 30px rgba(100,72,116,.18);
+  font: 500 13px/1.5 'DM Sans', sans-serif; backdrop-filter: blur(12px);
+  opacity: 0; transform: translateY(10px) scale(.94); pointer-events: none;
+  transition: opacity .25s ease, transform .25s ease;
+}
+.holiday-greeting.show { opacity: 1; transform: translateY(0) scale(1); }
+.holiday-greeting strong { display: block; margin-bottom: 3px; color: #a36e9d; font-size: 13px; }
+.holiday-greeting .greeting-close { float: right; margin: -5px -7px 0 8px; border: 0; background: transparent; color: #a58bb1; font-size: 18px; cursor: pointer; pointer-events: auto; }
+.holiday-sparkle { position: fixed; z-index: 9; pointer-events: none; color: #fff3b2; font-size: 18px; text-shadow: 0 0 8px #fff; animation: sparkleFly .9s ease-out forwards; }
+.holiday-tree::before {
+  content: "✦  ·  ✧";
+  position: absolute;
+  top: -7px;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  color: #fff9d9;
+  font-size: 13px;
+  letter-spacing: 5px;
+  text-shadow: 0 0 9px #fff;
+  animation: holidayTwinkle 2.2s ease-in-out infinite alternate;
+}
+.holiday-tree::after {
+  content: "❄   ·   ❄";
+  position: absolute;
+  top: 5px;
+  left: -5px;
+  width: 78px;
+  color: rgba(255,255,255,.9);
+  font-size: 10px;
+  letter-spacing: 5px;
+  animation: holidaySnow 5s linear infinite;
+}
+@keyframes treeCelebrate {
+  0% { transform: rotate(0) scale(1); }
+  22% { transform: rotate(-13deg) scale(1.18); }
+  48% { transform: rotate(13deg) scale(1.18); }
+  72% { transform: rotate(-7deg) scale(1.08); }
+  100% { transform: rotate(0) scale(1); }
+}
+@keyframes sparkleFly {
+  0% { opacity: 0; transform: translate(0,0) scale(.4) rotate(0); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--sx), var(--sy)) scale(1.4) rotate(130deg); }
+}
+@keyframes holidayBob {
+  0%,100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-5px) rotate(2deg); }
+}
+@keyframes holidayTwinkle {
+  from { opacity: .45; transform: scale(.88); }
+  to { opacity: 1; transform: scale(1.12); }
+}
+@keyframes holidaySnow {
+  from { transform: translateY(-9px); opacity: .25; }
+  50% { opacity: 1; }
+  to { transform: translateY(18px); opacity: .2; }
+}
+@media (max-width: 600px) {
+  .holiday-tree { width: 48px; height: 62px; font-size: 38px; bottom: 66px; left: 5px; }
+  .holiday-greeting { left: 60px; bottom: 76px; width: min(260px, calc(100vw - 76px)); }
+  .holiday-tree::before { font-size: 10px; letter-spacing: 3px; }
+  .holiday-tree::after { width: 55px; font-size: 8px; letter-spacing: 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .holiday-tree, .holiday-tree::before, .holiday-tree::after { animation: none !important; }
+}
+
 </style>
 </head>
 
 <body>
   <div class="page-bg"></div>
+  <button class="holiday-tree" id="holidayTree" type="button" aria-label="Klik pohon Natal untuk pesan manis">🎄</button>
+  <div class="holiday-greeting" id="holidayGreeting" role="status" aria-live="polite">
+    <button class="greeting-close" id="greetingClose" type="button" aria-label="Tutup">×</button>
+    <strong>Little Christmas note ✨</strong>
+    <span id="greetingText">Semoga harimu dipenuhi hal-hal kecil yang bikin bahagia. ♡</span>
+  </div>
   <div class="glow one"></div>
   <div class="glow two"></div>
   <div class="wave top"><svg viewBox="0 0 1440 320" preserveAspectRatio="none">
@@ -3557,8 +3679,26 @@ No matter where life takes us, some things are simply too precious to fade.</p>
         box.querySelectorAll('.reveal-confetti').forEach(node => node.remove());
       }
       function revealCard() {
-        const i = (() => { const unlocked = photoFiles.every((_, index) => index === 16 || (Number(state.cards[index]) || 0) > 0); const pool = photoFiles.map((_, index) => index).filter(index => index !== 12 || unlocked); return pool[Math.floor(Math.random() * pool.length)]; })();
-        state.cards[i] = (state.cards[i] || 0) + 1;
+        // Kartu 01–16 masing-masing maksimal 2 salinan dari harvest.
+        // Kartu 17 baru masuk pool setelah semua kartu 01–16 minimal punya 1.
+        // Jika semua kartu 01–16 sudah minimal 2, kartu 17 menjadi hadiah wajib.
+        const cardCount = index => Math.max(0, Number(state.cards[index]) || 0);
+        const otherCardsHaveOne = photoFiles.slice(0, 16).every((_, index) => cardCount(index) >= 1);
+        const otherCardsHaveTwo = photoFiles.slice(0, 16).every((_, index) => cardCount(index) >= 2);
+        let eligible;
+        if (otherCardsHaveTwo) {
+          eligible = cardCount(16) < 2 ? [16] : [];
+        } else {
+          eligible = photoFiles.map((_, index) => index).filter(index =>
+            cardCount(index) < 2 && (index !== 16 || otherCardsHaveOne)
+          );
+        }
+        if (!eligible.length) {
+          toast('All available memory cards have reached their 2-card limit! ✨');
+          return;
+        }
+        const i = eligible[Math.floor(Math.random() * eligible.length)];
+        state.cards[i] = cardCount(i) + 1;
         const sfx = document.getElementById('cardDropSfx');
         if (sfx) { try { sfx.currentTime = 0; const play = sfx.play(); if (play && play.catch) play.catch(() => { }); } catch (e) { } }
         const box = document.getElementById('cardReveal');
@@ -3766,6 +3906,88 @@ No matter where life takes us, some things are simply too precious to fade.</p>
 
     // Make the dots a subtle page indicator, not a second set of buttons.
     showStep(0);
+  </script>
+
+  <script>
+    // Tiny interactive Christmas surprise. Visual-only; game saves remain untouched.
+    (() => {
+      const tree = document.getElementById('holidayTree');
+      const bubble = document.getElementById('holidayGreeting');
+      const message = document.getElementById('greetingText');
+      const close = document.getElementById('greetingClose');
+      if (!tree || !bubble || !message || !close) return;
+      const notes = [
+        [
+    'Kamu itu seperti lampu kecil di malam musim dingin—bikin semuanya terasa lebih hangat. ♡',
+    'Pohon ini punya satu hadiah: pengingat kalau kamu pantas mendapat banyak hal baik. 🎁',
+    'Jangan lupa istirahat, ya. Bahkan bintang pun perlu malam untuk bersinar. ✨',
+    'Semoga hari ini membawa kejutan manis, tawa kecil, dan alasan baru untuk bahagia. ☁️',
+    'Psst… ada seseorang yang berharap senyummu selalu punya banyak alasan. 💗',
+    'Sending you a pocketful of warmth, a sprinkle of magic, and lots of love. ❄️',
+    'Jangan lupa minum air yaa 🫠',
+    'Kalau hari ini terasa berat, semoga besok datang dengan pelukan hangat dari semesta. ♡',
+    'You deserve all the little things that make life beautiful. 🌷',
+    'Semoga hal-hal baik selalu menemukan jalan untuk sampai kepadamu. 💌',
+    'Jangan terlalu keras sama diri sendiri, ya. Kamu sudah melakukan yang terbaik. 🧸',
+    'Ada banyak hal indah di dunia ini, dan salah satunya adalah keberadaanmu. ✨',
+    'May your heart always find a reason to smile, even on ordinary days. ☁️',
+    'Kalau bisa mengirim kebahagiaan lewat hadiah, mungkin satu pohon ini belum cukup. 🎀',
+    'Semoga setiap langkah kecilmu membawamu lebih dekat ke hal-hal yang kamu impikan. 🌟',
+    'Take your time, okay? Beautiful things bloom at their own pace. 🌸',
+    'Jangan lupa makan, jangan lupa istirahat, dan jangan lupa kalau kamu berharga. ♡',
+    'Aku harap kamu selalu punya alasan untuk tersenyum, bahkan tanpa alasan sekalipun. 💗',
+    'A little reminder: you are someone worth celebrating every single day. 🎉',
+    'Kalau dunia sedang terlalu berisik, semoga kamu menemukan tempat yang tenang untuk beristirahat. 🌙',
+    'Semoga tidurmu nyenyak, mimpimu indah, dan besok menjadi hari yang lebih baik. 💤',
+    'You make ordinary little moments feel a little more special. ♡',
+    'Jangan lupa menikmati hal-hal kecil. Kadang kebahagiaan bersembunyi di sana. 🍃',
+    'Semoga kamu selalu dikelilingi orang-orang yang memperlakukanmu dengan tulus. 💐',
+    'A tiny wish from this little Christmas tree: may happiness follow you everywhere. 🎄',
+    'Kalau hari ini belum berjalan sesuai harapan, tidak apa-apa. Masih ada hari esok. ☀️',
+    'Kamu nggak harus selalu kuat. Sesekali istirahat juga bagian dari perjalanan. 🧸',
+    'I hope life gives you more reasons to laugh and fewer reasons to worry. 💞',
+    'Semoga semua doa kecil yang kamu simpan diam-diam menemukan jalannya. 🌠',
+    'Jangan lupa tersenyum hari ini. Siapa tahu senyummu bisa membuat hari seseorang lebih baik. ♡',
+    'Even the coldest winter feels warmer with a little kindness. ❄️',
+    'Kalau kamu adalah bintang, semoga kamu nggak pernah lupa betapa indahnya cahayamu. ⭐',
+    'Sending you a gentle reminder that you are appreciated more than you know. 💌',
+    'Semoga selalu ada hal sederhana yang bisa membuatmu berkata, "Hari ini menyenangkan." 🌷',
+    'You deserve soft mornings, peaceful nights, and beautiful surprises. ☁️',
+    'Jangan lupa bahagia, ya. Walaupun cuma lewat hal-hal sederhana. 💗',
+    'Mungkin ini cuma pesan kecil, tapi semoga bisa membuat harimu sedikit lebih manis. 🎀',
+    'If I could wrap up happiness, I would leave a little box of it under this tree just for you. 🎁',
+    'Semoga Natal kali ini membawa kehangatan yang tinggal lebih lama dari musim dingin. 🎄',
+    'One little wish for you: may your smile never run out of reasons. ♡',
+    'And just in case nobody told you today, I hope you know that you are wonderful. 🌻'
+]
+        
+      ];
+      let last = -1, hideTimer;
+      tree.addEventListener('click', () => {
+        let next;
+        do { next = Math.floor(Math.random() * notes.length); } while (notes.length > 1 && next === last);
+        last = next;
+        message.textContent = notes[next];
+        bubble.classList.add('show');
+        tree.classList.remove('is-excited');
+        void tree.offsetWidth;
+        tree.classList.add('is-excited');
+        const symbols = ['✦', '♡', '✧', '❄'];
+        for (let i = 0; i < 7; i++) {
+          const spark = document.createElement('span');
+          spark.className = 'holiday-sparkle'; spark.textContent = symbols[i % symbols.length];
+          spark.style.setProperty('--sx', `${Math.round(Math.random() * 100 - 50)}px`);
+          spark.style.setProperty('--sy', `${-35 - Math.round(Math.random() * 75)}px`);
+          spark.style.left = `${18 + Math.random() * 48}px`;
+          spark.style.bottom = `${40 + Math.random() * 42}px`;
+          document.body.appendChild(spark);
+          spark.addEventListener('animationend', () => spark.remove(), { once: true });
+        }
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(() => bubble.classList.remove('show'), 6500);
+      });
+      close.addEventListener('click', () => { bubble.classList.remove('show'); clearTimeout(hideTimer); });
+    })();
   </script>
 
 </body>

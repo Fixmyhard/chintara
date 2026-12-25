@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5e8ff">
+  <title>Chintara's Card Collection ♡</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:32px 16px 56px;font-family:Arial,sans-serif;color:#425c73;background:linear-gradient(155deg,#9fc9eb,#e5effb 58%,#f8e7ef)}
+    main{max-width:980px;margin:auto}.panel{padding:clamp(20px,4vw,36px);border:1px solid #ffffffc9;border-radius:28px;background:#ffffffb8;box-shadow:0 18px 55px #426b8b25;backdrop-filter:blur(12px)}
+    h1{font-family:Georgia,serif;font-weight:500;text-align:center;margin:4px 0 8px;color:#41698a}.sub{text-align:center;color:#6f879c;margin:0 0 22px}
+    .status{text-align:center;font-size:13px;color:#6f879c;margin-bottom:22px}.summary{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+    .pill{background:#e8f3fc;border:1px solid white;border-radius:15px;padding:10px 16px;font-size:14px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:16px}
+    .tile{border:1px solid #ffffffd9;border-radius:18px;padding:9px;background:#ffffffb8;text-align:center;box-shadow:0 8px 22px #426b8b14}
+    .photo{aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:linear-gradient(145deg,#e8f3fc,#ffe6ef);display:grid;place-items:center}
+    .photo img{width:100%;height:100%;object-fit:cover;display:block}.locked{font-size:42px;color:#9bb4ca}
+    .name{font-weight:700;margin:10px 0 4px}.count{font-size:13px;color:#71889b;margin:0 0 3px}
+    button{display:block;margin:22px auto 0;border:0;border-radius:999px;padding:11px 20px;background:#dceefa;color:#41698a;font-weight:700;cursor:pointer}
+    @media(max-width:420px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{padding:7px}}
+  </style>
+</head>
+<body>
+<main><section class="panel">
+  <h1>Chintara's Collection ♡</h1>
+  <p class="sub">A little gallery of collected memories ✨</p>
+  <div class="status" id="status">Connecting to the collection…</div>
+  <div class="summary">
+    <div class="pill">Cards found: <strong id="found">—</strong>/19</div>
+    <div class="pill">Total copies: <strong id="copies">—</strong></div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <button id="refresh" type="button">Refresh collection ↻</button>
+</section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = 'https://rdhlttdqdvxgztuixhbe.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_5N6DszQXrVAoTGcwZB-Aiw_aHMGS3KX';
+  const photos = Array.from({length:19}, (_,i) => `assets/foto${i+1}.jpg`);
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  const grid = document.getElementById('grid');
+  async function loadCollection(){
+    const status = document.getElementById('status');
+    status.textContent = 'Updating collection…';
+    const {data,error} = await client.from('card_collection').select('card_index,quantity,updated_at').order('card_index');
+    if(error){status.textContent = 'Could not load cards: '+error.message;return;}
+    const quantities = Array(19).fill(0);
+    (data||[]).forEach(row=>{if(Number.isInteger(row.card_index)&&row.card_index>=0&&row.card_index<19) quantities[row.card_index]=Math.max(0,Number(row.quantity)||0)});
+    const found = quantities.filter(q=>q>0).length;
+    document.getElementById('found').textContent=found;
+    document.getElementById('copies').textContent=quantities.reduce((a,b)=>a+b,0);
+    grid.innerHTML = quantities.map((count,i)=>`
+      <article class="tile">
+        <div class="photo">${count>0?`<img src="${photos[i]}" alt="Memory card ${i+1}">`:'<span class="locked">?</span>'}</div>
+        <div class="name">Card ${String(i+1).padStart(2,'0')}</div>
+        <p class="count">${count>0?`Owned ×${count}`:'Not discovered'}</p>
+      </article>`).join('');
+    const latest = (data||[]).reduce((max,row)=>Math.max(max,new Date(row.updated_at||0).getTime()),0);
+    status.textContent = latest ? 'Last card update: '+new Date(latest).toLocaleString() : 'Waiting for Chintara to collect the first card.';
+  }
+  document.getElementById('refresh').addEventListener('click',loadCollection);
+  loadCollection();
+  setInterval(loadCollection,15000);
+</script>
+</body>
+</html>

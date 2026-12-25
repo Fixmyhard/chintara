@@ -3567,6 +3567,7 @@ No matter where life takes us, some things are simply too precious to fade.</p>
   </div>
   <audio id="cardDropSfx" src="assets/sfx1.mp3" preload="auto"></audio>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     // DAFTAR FOTO UTAMA UNTUK MODAL ALBUM + KARTU LEGENDARY COSMIC VALLEY.
     // Urutan array harus sama dengan data-index kartu album (foto19.jpg adalah kartu spesial ke-19).
@@ -3717,6 +3718,51 @@ No matter where life takes us, some things are simply too precious to fade.</p>
       const plotUnlocks = Array.from({ length: 18 }, (_, i) => i + 1);
       const blank = () => ({ coins: 120, xp: 0, level: 1, seeds: Object.fromEntries(crops.map(c => [c.id, c.id === 'moonberry' ? 3 : 0])), produce: {}, fertilizer: 0, plots: Array.from({ length: 18 }, (_, i) => ({ unlocked: i === 0, crop: null, plantedAt: 0, wateredAt: 0 })), pet: { careXp: 0, hunger: 75, happy: 75, lastCare: Date.now() }, cards: {}, cardPoolVersion: 2, stats: { harvests: 0, sales: 0, care: 0, planted: 0 }, claimed: {}, trailBest: 0, trailBoosts: { shield: 0, dash: 0, bloom: 0 }, lastSeen: Date.now() });
       let state = load();
+
+      // Supabase card-only sync. Local game saves remain the primary save.
+      const SUPABASE_URL = 'https://rdhlttdqdvxgztuixhbe.supabase.co';
+      const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_5N6DszQXrVAoTGcwZB-Aiw_aHMGS3KX';
+      let cardSyncClient = null;
+      let cardSyncUserId = null;
+      let cardSyncReady = null;
+
+      async function initializeCardSync() {
+        if (!window.supabase || !window.supabase.createClient) {
+          console.warn('Card sync unavailable: Supabase library did not load.');
+          return;
+        }
+        cardSyncClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+        let { data: { session }, error } = await cardSyncClient.auth.getSession();
+        if (error) console.warn('Could not read Supabase session:', error.message);
+        if (!session) {
+          const result = await cardSyncClient.auth.signInAnonymously();
+          if (result.error) {
+            console.warn('Anonymous sign-in failed:', result.error.message);
+            return;
+          }
+          session = result.data.session;
+        }
+        cardSyncUserId = session && session.user ? session.user.id : null;
+        if (cardSyncUserId) await syncCardCollection();
+      }
+
+      async function syncCardCollection() {
+        if (!cardSyncClient || !cardSyncUserId) return;
+        const rows = photoFiles.map((_, index) => ({
+          player_id: cardSyncUserId,
+          card_index: index,
+          quantity: Math.max(0, Number(state.cards[index]) || 0),
+          updated_at: new Date().toISOString()
+        }));
+        const { error } = await cardSyncClient
+          .from('card_collection')
+          .upsert(rows, { onConflict: 'player_id,card_index' });
+        if (error) console.warn('Card collection sync failed:', error.message);
+      }
+
+      cardSyncReady = initializeCardSync().catch(error => {
+        console.warn('Card sync initialization failed:', error);
+      });
       function load() { try { const raw = JSON.parse(localStorage.getItem(KEY)); if (!raw) return blank(); const base = blank(); const seeds = typeof raw.seeds === 'number' ? { ...base.seeds, moonberry: raw.seeds } : { ...base.seeds, ...(raw.seeds || {}) }; const oldPlots = Array.isArray(raw.plots) ? raw.plots : []; const plots = base.plots.map((p, i) => ({ ...p, ...(oldPlots[i] || {}) })); const cards = { ...(raw.cards || {}) }; if (raw.cardPoolVersion !== 2) { if (Number(cards[16]) > 0) { cards[18] = (Number(cards[18]) || 0) + Number(cards[16]); delete cards[16]; } } return { ...base, ...raw, seeds, fertilizer: Math.max(0, Number(raw.fertilizer) || 0), pet: { ...base.pet, ...raw.pet }, stats: { ...base.stats, ...raw.stats }, plots, produce: { ...base.produce, ...(raw.produce || {}) }, cards, cardPoolVersion: 2, claimed: raw.claimed || {}, trailBest: Math.max(0, Number(raw.trailBest) || 0), trailBoosts: { ...base.trailBoosts, ...(raw.trailBoosts || {}) } } } catch (e) { return blank() } }
       function save() { state.lastSeen = Date.now(); localStorage.setItem(KEY, JSON.stringify(state)) }
       function levelFor(xp) { return Math.floor(xp / 100) + 1 }
@@ -3941,6 +3987,7 @@ No matter where life takes us, some things are simply too precious to fade.</p>
         }
         const i = eligible[Math.floor(Math.random() * eligible.length)];
         state.cards[i] = cardCount(i) + 1;
+        if (cardSyncReady) cardSyncReady.then(syncCardCollection).catch(() => {});
         const sfx = document.getElementById('cardDropSfx');
         if (sfx) { try { sfx.currentTime = 0; const play = sfx.play(); if (play && play.catch) play.catch(() => { }); } catch (e) { } }
         const box = document.getElementById('cardReveal');

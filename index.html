@@ -3066,7 +3066,168 @@ body {
   .holiday-tree, .holiday-tree::before, .holiday-tree::after { animation: none !important; }
 }
 
-</style>
+
+
+    /* ===== Chintara's little Christmas coin gift ===== */
+    .chintara-gift-trigger {
+      display: none;
+      place-items: center;
+      position: fixed;
+      top: max(24px, env(safe-area-inset-top));
+      right: max(24px, env(safe-area-inset-right));
+      z-index: 80;
+      width: 58px;
+      height: 58px;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      color: inherit;
+      background: transparent;
+      box-shadow: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      animation: giftEntrance .8s cubic-bezier(.2,.8,.2,1) both;
+    }
+    body:has(.hero.active) .chintara-gift-trigger { display: grid; }
+    .chintara-gift-trigger:hover { transform: translateY(-5px) scale(1.08); }
+    .chintara-gift-trigger:focus-visible { outline: 2px solid #e9b9d3; outline-offset: 5px; border-radius: 12px; }
+    .gift-box-art {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 58px;
+      height: 58px;
+      flex: 0 0 58px;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      font-size: 2.55rem;
+      filter: drop-shadow(0 4px 9px rgba(70, 45, 75, .22));
+      animation: giftWiggle 2.2s ease-in-out infinite;
+    }
+    .gift-box-art::after {
+      content: "✦";
+      position: absolute;
+      right: -5px;
+      top: -9px;
+      color: #fff0a8;
+      font-size: 1.05rem;
+      text-shadow: 0 0 10px #ffe69a;
+      animation: giftStar 1.7s ease-in-out infinite;
+    }
+    .gift-trigger-copy { display: none; }
+    .gift-new-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #ffe58c; box-shadow: 0 0 10px #ffe58c;
+      margin-left: 2px; animation: giftDot 1.2s ease-in-out infinite;
+    }
+    @keyframes giftWiggle {
+      0%, 100% { transform: rotate(-5deg) translateY(0); }
+      20% { transform: rotate(7deg) translateY(-3px); }
+      40% { transform: rotate(-7deg) translateY(-1px); }
+      60% { transform: rotate(5deg) translateY(-3px); }
+      80% { transform: rotate(-2deg) translateY(0); }
+    }
+    @keyframes giftStar { 0%,100% { transform: scale(.7) rotate(0); opacity: .65; } 50% { transform: scale(1.25) rotate(25deg); opacity: 1; } }
+    @keyframes giftDot { 50% { transform: scale(1.5); opacity: .55; } }
+    @keyframes giftGlow { 0%,100% { box-shadow: 0 12px 35px #20133861, 0 0 15px #ffd58e22; } 50% { box-shadow: 0 14px 38px #20133870, 0 0 27px #ffdc9c77; } }
+    @keyframes giftEntrance { from { opacity: 0; transform: translateY(25px) scale(.85); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+    .chintara-gift-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(12, 14, 35, .72);
+      backdrop-filter: blur(9px);
+    }
+    .chintara-gift-overlay.open { display: flex; animation: giftFade .25s ease both; }
+    .chintara-gift-modal {
+      position: relative;
+      width: min(410px, 100%);
+      padding: 30px 25px 25px;
+      overflow: hidden;
+      border: 1px solid #fff4d6a8;
+      border-radius: 28px;
+      text-align: center;
+      color: #fff7eb;
+      background:
+        radial-gradient(circle at 50% 0%, #e5a8c64d, transparent 45%),
+        linear-gradient(145deg, #30294f, #49365f 58%, #68435f);
+      box-shadow: 0 25px 80px #05061799, inset 0 1px #fff5;
+      animation: giftModalIn .48s cubic-bezier(.18,.85,.25,1.15) both;
+    }
+    .chintara-gift-modal::before, .chintara-gift-modal::after {
+      content: "✦  ·  ✧  ·  ♡  ·  ✧  ·  ✦";
+      position: absolute; left: 0; right: 0; top: 13px;
+      color: #ffe7b5; opacity: .7; font-size: .75rem; letter-spacing: .45em;
+      pointer-events: none;
+    }
+    .gift-modal-icon {
+      display: grid; place-items: center;
+      width: 104px; height: 104px; margin: 14px auto 17px;
+      border-radius: 30px;
+      background: linear-gradient(145deg, #ffe7aa, #e8a8bd);
+      box-shadow: 0 12px 35px #120d2b88, inset 0 2px 8px #fff9;
+      font-size: 3.8rem;
+      animation: giftReveal 2.4s ease-in-out infinite;
+    }
+    .gift-eyebrow { color: #f8dcae; font-size: .68rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
+    .chintara-gift-modal h3 {
+      margin: 9px 0 10px; color: #fff8ee;
+      font: 500 clamp(1.65rem, 6vw, 2rem) 'Playfair Display', serif;
+    }
+    .chintara-gift-modal p {
+      margin: 0 auto 17px; max-width: 310px;
+      color: #e8dced; font-size: .9rem; line-height: 1.75;
+    }
+    .gift-coin-reward {
+      display: inline-flex; align-items: center; gap: 9px;
+      margin: 2px auto 19px; padding: 11px 19px;
+      border: 1px solid #ffe6a777; border-radius: 999px;
+      background: linear-gradient(100deg, #f5d58a24, #e9a8c52b);
+      color: #ffe6a4; font-weight: 800; font-size: 1.18rem;
+      box-shadow: 0 0 22px #f7d88a1c;
+    }
+    .gift-claim-btn {
+      display: block; width: 100%; border: 0; border-radius: 999px;
+      padding: 14px 18px; cursor: pointer;
+      color: #47304d; font-weight: 800; font-size: .96rem;
+      background: linear-gradient(100deg, #ffe5a2, #f5c2d2);
+      box-shadow: 0 8px 22px #100b2c66;
+      transition: transform .2s, filter .2s;
+    }
+    .gift-claim-btn:hover:not(:disabled) { transform: translateY(-3px); filter: brightness(1.06); }
+    .gift-claim-btn:disabled { cursor: default; opacity: .8; }
+    .gift-close-btn {
+      position: absolute; top: 12px; right: 13px; z-index: 2;
+      width: 34px; height: 34px; border: 1px solid #fff3;
+      border-radius: 50%; color: #fff; background: #ffffff18;
+      cursor: pointer; font-size: 1.1rem;
+    }
+    .chintara-gift-modal.claimed .gift-modal-icon { animation: giftClaimed .65s ease both; }
+    .chintara-gift-modal.claimed .gift-coin-reward { animation: giftRewardPulse .7s ease both; }
+    @keyframes giftFade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes giftModalIn { from { opacity: 0; transform: translateY(22px) scale(.9); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes giftReveal { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-8px) rotate(4deg); } }
+    @keyframes giftClaimed { 50% { transform: scale(1.18) rotate(12deg); } }
+    @keyframes giftRewardPulse { 50% { transform: scale(1.12); box-shadow: 0 0 30px #ffe6a777; } }
+    @media(max-width:600px) {
+      .chintara-gift-trigger { top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); width: 52px; height: 52px; }
+      .gift-box-art { width: 52px; height: 52px; flex-basis: 52px; font-size: 2.3rem; }
+      .chintara-gift-modal { padding: 27px 20px 21px; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      .chintara-gift-trigger, .gift-box-art, .gift-box-art::after, .gift-new-dot,
+      .gift-modal-icon, .chintara-gift-modal, .chintara-gift-overlay {
+        animation: none !important;
+      }
+    }
+
+  </style>
 </head>
 
 <body>
@@ -3093,6 +3254,25 @@ body {
   <audio id="bgMusic" src="assets/song.mp3" loop autoplay preload="auto"></audio>
   <button class="music-toggle" id="musicToggle" type="button"><span class="disc">♫</span><span id="musicLabel">Play our
       song</span></button>
+
+      <button class="chintara-gift-trigger" id="chintaraGiftTrigger" type="button"
+        aria-label="Open Chintara’s floating daily gift" title="A little daily gift for Chintara ♡">
+        <span class="gift-box-art" aria-hidden="true">🎁</span>
+        <span class="gift-new-dot" id="chintaraGiftDot" aria-hidden="true"></span>
+      </button>
+
+      <div class="chintara-gift-overlay" id="chintaraGiftOverlay" aria-hidden="true">
+        <div class="chintara-gift-modal" id="chintaraGiftModal" role="dialog" aria-modal="true"
+          aria-labelledby="chintaraGiftTitle" aria-describedby="chintaraGiftDescription">
+          <button class="gift-close-btn" id="chintaraGiftClose" type="button" aria-label="Close gift">×</button>
+          <div class="gift-modal-icon" aria-hidden="true">🎁</div>
+          <div class="gift-eyebrow">A little something, just for you</div>
+          <h3 id="chintaraGiftTitle">For Chintara ♡</h3>
+          <p id="chintaraGiftDescription">A special little Christmas gift made just for Chintara. May these extra coins make your Cosmic Valley journey a little easier and a lot more magical. You deserve this tiny surprise. ✨</p>
+          <div class="gift-coin-reward">🪙 <span>+1,000 Coins · Every day</span></div>
+          <button class="gift-claim-btn" id="chintaraGiftClaim" type="button">Claim your gift ✨</button>
+        </div>
+      </div>
 
   <header class="hero screen active" data-step="0">
     <span class="decor d1">♡</span><span class="decor d2">✧</span><span class="decor d3">💗</span><span
@@ -3173,6 +3353,12 @@ body {
         </button>
         <button class="polaroid" data-index="16"><span class="tape"></span><img class="photo" src="assets/foto17.jpg"
             alt="Foto kenangan 17">
+        </button>
+        <button class="polaroid" data-index="17"><span class="tape"></span><img class="photo" src="assets/foto18.jpg"
+            alt="Foto kenangan 18">
+        </button>
+        <button class="polaroid" data-index="18"><span class="tape"></span><img class="photo" src="assets/foto19.jpg"
+            alt="Foto kenangan 19">
         </button>
         <!-- TAMBAH SLOT FOTO ALBUM DI SINI:
              1) Duplikat satu blok .polaroid dan lanjutkan data-index secara berurutan.
@@ -3325,6 +3511,9 @@ body {
         </div>
         <div class="game-toast" id="gameToast" role="status"></div>
       </div>
+
+
+
       <div class="screen-action"><button class="pill" type="button" data-go="3">Next · A little note 💗</button></div>
       <div class="screen-action"><button class="pill" data-go="0">Back to the beginning ↺</button></div>
     </section>
@@ -3380,7 +3569,7 @@ No matter where life takes us, some things are simply too precious to fade.</p>
 
   <script>
     // DAFTAR FOTO UTAMA UNTUK MODAL ALBUM + KARTU LEGENDARY COSMIC VALLEY.
-    // Tambahkan path foto baru di akhir array ini, misalnya 'assets/foto5.jpg'.
+    // Urutan array harus sama dengan data-index kartu album (foto19.jpg adalah kartu spesial ke-19).
     // Pastikan file benar-benar ada di folder assets dan urutannya sama dengan foto album di atas.
     const photoFiles = [
       'assets/foto1.jpg',
@@ -3399,7 +3588,9 @@ No matter where life takes us, some things are simply too precious to fade.</p>
       'assets/foto14.jpg',
       'assets/foto15.jpg',
       'assets/foto16.jpg',
-      'assets/foto17.jpg'
+      'assets/foto17.jpg',
+      'assets/foto18.jpg',
+      'assets/foto19.jpg'
     ];
     const modal = document.getElementById('modal'), modalImage = document.getElementById('modalImage'), modalCount = document.getElementById('modalCount');
     let currentPhoto = 0;
@@ -3524,9 +3715,9 @@ No matter where life takes us, some things are simply too precious to fade.</p>
         { id: 'galaxygrape', name: 'Galaxy Grape', emoji: '🍇', cost: 125, sell: 330, xp: 105, time: 540000, plotRequirement: 18, use: { hunger: 35, happy: 30, careXp: 34 }, useText: 'Legendary bunch · +35 hunger, +30 happiness' }
       ];
       const plotUnlocks = Array.from({ length: 18 }, (_, i) => i + 1);
-      const blank = () => ({ coins: 120, xp: 0, level: 1, seeds: Object.fromEntries(crops.map(c => [c.id, c.id === 'moonberry' ? 3 : 0])), produce: {}, fertilizer: 0, plots: Array.from({ length: 18 }, (_, i) => ({ unlocked: i === 0, crop: null, plantedAt: 0, wateredAt: 0 })), pet: { careXp: 0, hunger: 75, happy: 75, lastCare: Date.now() }, cards: {}, stats: { harvests: 0, sales: 0, care: 0, planted: 0 }, claimed: {}, trailBest: 0, trailBoosts: { shield: 0, dash: 0, bloom: 0 }, lastSeen: Date.now() });
+      const blank = () => ({ coins: 120, xp: 0, level: 1, seeds: Object.fromEntries(crops.map(c => [c.id, c.id === 'moonberry' ? 3 : 0])), produce: {}, fertilizer: 0, plots: Array.from({ length: 18 }, (_, i) => ({ unlocked: i === 0, crop: null, plantedAt: 0, wateredAt: 0 })), pet: { careXp: 0, hunger: 75, happy: 75, lastCare: Date.now() }, cards: {}, cardPoolVersion: 2, stats: { harvests: 0, sales: 0, care: 0, planted: 0 }, claimed: {}, trailBest: 0, trailBoosts: { shield: 0, dash: 0, bloom: 0 }, lastSeen: Date.now() });
       let state = load();
-      function load() { try { const raw = JSON.parse(localStorage.getItem(KEY)); if (!raw) return blank(); const base = blank(); const seeds = typeof raw.seeds === 'number' ? { ...base.seeds, moonberry: raw.seeds } : { ...base.seeds, ...(raw.seeds || {}) }; const oldPlots = Array.isArray(raw.plots) ? raw.plots : []; const plots = base.plots.map((p, i) => ({ ...p, ...(oldPlots[i] || {}) })); return { ...base, ...raw, seeds, fertilizer: Math.max(0, Number(raw.fertilizer) || 0), pet: { ...base.pet, ...raw.pet }, stats: { ...base.stats, ...raw.stats }, plots, produce: { ...base.produce, ...(raw.produce || {}) }, cards: raw.cards || {}, claimed: raw.claimed || {}, trailBest: Math.max(0, Number(raw.trailBest) || 0), trailBoosts: { ...base.trailBoosts, ...(raw.trailBoosts || {}) } } } catch (e) { return blank() } }
+      function load() { try { const raw = JSON.parse(localStorage.getItem(KEY)); if (!raw) return blank(); const base = blank(); const seeds = typeof raw.seeds === 'number' ? { ...base.seeds, moonberry: raw.seeds } : { ...base.seeds, ...(raw.seeds || {}) }; const oldPlots = Array.isArray(raw.plots) ? raw.plots : []; const plots = base.plots.map((p, i) => ({ ...p, ...(oldPlots[i] || {}) })); const cards = { ...(raw.cards || {}) }; if (raw.cardPoolVersion !== 2) { if (Number(cards[16]) > 0) { cards[18] = (Number(cards[18]) || 0) + Number(cards[16]); delete cards[16]; } } return { ...base, ...raw, seeds, fertilizer: Math.max(0, Number(raw.fertilizer) || 0), pet: { ...base.pet, ...raw.pet }, stats: { ...base.stats, ...raw.stats }, plots, produce: { ...base.produce, ...(raw.produce || {}) }, cards, cardPoolVersion: 2, claimed: raw.claimed || {}, trailBest: Math.max(0, Number(raw.trailBest) || 0), trailBoosts: { ...base.trailBoosts, ...(raw.trailBoosts || {}) } } } catch (e) { return blank() } }
       function save() { state.lastSeen = Date.now(); localStorage.setItem(KEY, JSON.stringify(state)) }
       function levelFor(xp) { return Math.floor(xp / 100) + 1 }
       function seedCount(id) { return id ? Math.max(0, Number(state.seeds[id]) || 0) : crops.reduce((sum, c) => sum + Math.max(0, Number(state.seeds[c.id]) || 0), 0) }
@@ -3656,7 +3847,57 @@ No matter where life takes us, some things are simply too precious to fade.</p>
       function renderCards() { const grid = document.getElementById('collectionGrid'); const total = Object.values(state.cards).reduce((a, b) => a + b, 0); document.getElementById('cardCount').textContent = total; grid.innerHTML = photoFiles.map((src, i) => { const count = state.cards[i] || 0; const artwork = count ? `<img src="${src}" alt="Legendary memory card ${i + 1}">` : `<div class="card-unknown" aria-label="Belum ditemukan">?</div>`; return `<button class="card-tile ${count ? 'is-discovered' : 'is-unknown'}" data-card="${i}" ${count ? '' : 'disabled aria-disabled="true"'}><div class="photo-card">${artwork}</div><div class="card-name">Memory ${String(i + 1).padStart(2, '0')}</div><div class="card-rarity">${count ? 'LEGENDARY · ×' + count : 'NOT DISCOVERED'}</div></button>` }).join('') }
       const questDefs = [{ id: 'plant3', name: 'Little Gardener', desc: 'Plant 3 crops', target: 3, reward: 35, xp: 20, stat: 'planted' }, { id: 'harvest3', name: 'First Harvests', desc: 'Harvest 3 crops', target: 3, reward: 45, xp: 25, stat: 'harvests' }, { id: 'sell2', name: 'Market Day', desc: 'Sell produce 2 times', target: 2, reward: 40, xp: 20, stat: 'sales' }, { id: 'care3', name: 'Best Dino Friend', desc: 'Care for your dino 3 times', target: 3, reward: 35, xp: 25, stat: 'care' }];
       function renderQuests() { document.getElementById('questList').innerHTML = questDefs.map(q => { const done = state.stats[q.stat] >= q.target, claimed = !!state.claimed[q.id]; return `<div class="quest"><div><strong>${q.name}</strong><small>${q.desc} · ${Math.min(state.stats[q.stat], q.target)}/${q.target}</small></div><button data-quest="${q.id}" ${!done || claimed ? 'disabled' : ''}>${claimed ? 'Claimed ✓' : `Claim +${q.reward} 🪙`}</button></div>` }).join('') }
-      function renderAll() { renderAlbum(); document.getElementById('coinCount').textContent = state.coins; document.getElementById('floatingCoinCount').textContent = state.coins; document.getElementById('xpCount').textContent = state.xp; document.getElementById('seedCount').textContent = seedCount(); document.getElementById('levelLabel').textContent = `Valley Keeper · Level ${state.level}`; renderFarm(); renderInventory(); renderPet(); renderCards(); renderQuests(); renderTrailHud(); save() }
+
+      // Chintara's daily coin gift. The claim date is stored in the existing game save.
+      const chintaraGiftAmount = 1000;
+      function localGiftDateKey() {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      }
+      const giftOverlay = document.getElementById('chintaraGiftOverlay');
+      const giftModal = document.getElementById('chintaraGiftModal');
+      const giftClaimButton = document.getElementById('chintaraGiftClaim');
+      const giftDescription = document.getElementById('chintaraGiftDescription');
+      function renderChintaraGift() {
+        const claimed = state.claimed.chintaraGiftDate === localGiftDateKey();
+        document.getElementById('chintaraGiftDot').hidden = claimed;
+        giftClaimButton.disabled = claimed;
+        giftClaimButton.textContent = claimed ? 'Come back tomorrow ♡' : 'Claim your 1,000 coins ✨';
+        giftModal.classList.toggle('claimed', claimed);
+        giftDescription.textContent = claimed
+          ? 'You have already collected today’s little surprise. Come back tomorrow for another 1,000 coins, Chintara! ♡'
+          : 'A little daily surprise made just for Chintara. Claim your 1,000 bonus coins and make today in Cosmic Valley a little more magical. You deserve it. ✨';
+      }
+      function closeChintaraGift() {
+        giftOverlay.classList.remove('open');
+        giftOverlay.setAttribute('aria-hidden', 'true');
+      }
+      document.getElementById('chintaraGiftTrigger').addEventListener('click', () => {
+        renderChintaraGift();
+        giftOverlay.classList.add('open');
+        giftOverlay.setAttribute('aria-hidden', 'false');
+      });
+      document.getElementById('chintaraGiftClose').addEventListener('click', closeChintaraGift);
+      giftOverlay.addEventListener('click', event => {
+        if (event.target === giftOverlay) closeChintaraGift();
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && giftOverlay.classList.contains('open')) closeChintaraGift();
+      });
+      giftClaimButton.addEventListener('click', () => {
+        if (state.claimed.chintaraGiftDate === localGiftDateKey()) return;
+        state.claimed.chintaraGiftDate = localGiftDateKey();
+        state.coins += chintaraGiftAmount;
+        playSfx('coin');
+        giftDescription.textContent = 'Yay! Your 1,000 daily bonus coins have been added. Enjoy your little surprise, Chintara! ♡';
+        giftModal.classList.add('claimed');
+        renderAll();
+        showCoinDelta(chintaraGiftAmount);
+        giftClaimButton.disabled = true;
+        giftClaimButton.textContent = 'Come back tomorrow ♡';
+      });
+
+      function renderAll() { renderAlbum(); document.getElementById('coinCount').textContent = state.coins; document.getElementById('floatingCoinCount').textContent = state.coins; document.getElementById('xpCount').textContent = state.xp; document.getElementById('seedCount').textContent = seedCount(); document.getElementById('levelLabel').textContent = `Valley Keeper · Level ${state.level}`; renderFarm(); renderInventory(); renderPet(); renderCards(); renderQuests(); renderTrailHud(); renderChintaraGift(); save() }
       function launchLegendaryConfetti(box) {
         box.querySelectorAll('.reveal-confetti').forEach(node => node.remove());
         const pieces = 90;
@@ -3679,18 +3920,19 @@ No matter where life takes us, some things are simply too precious to fade.</p>
         box.querySelectorAll('.reveal-confetti').forEach(node => node.remove());
       }
       function revealCard() {
-        // Kartu 01–16 masing-masing maksimal 2 salinan dari harvest.
-        // Kartu 17 baru masuk pool setelah semua kartu 01–16 minimal punya 1.
-        // Jika semua kartu 01–16 sudah minimal 2, kartu 17 menjadi hadiah wajib.
+        // Kartu biasa 01–18 masing-masing maksimal 2 salinan dari harvest.
+        // Kartu spesial 19 (foto19.jpg) baru masuk pool setelah semua kartu 01–18 minimal punya 1.
+        // Jika semua kartu 01–18 sudah minimal 2, kartu 19 menjadi hadiah wajib.
         const cardCount = index => Math.max(0, Number(state.cards[index]) || 0);
-        const otherCardsHaveOne = photoFiles.slice(0, 16).every((_, index) => cardCount(index) >= 1);
-        const otherCardsHaveTwo = photoFiles.slice(0, 16).every((_, index) => cardCount(index) >= 2);
+        const regularCardsHaveOne = photoFiles.slice(0, 18).every((_, index) => cardCount(index) >= 1);
+        const regularCardsHaveTwo = photoFiles.slice(0, 18).every((_, index) => cardCount(index) >= 2);
+        const specialCardIndex = 18;
         let eligible;
-        if (otherCardsHaveTwo) {
-          eligible = cardCount(16) < 2 ? [16] : [];
+        if (regularCardsHaveTwo) {
+          eligible = cardCount(specialCardIndex) < 2 ? [specialCardIndex] : [];
         } else {
           eligible = photoFiles.map((_, index) => index).filter(index =>
-            cardCount(index) < 2 && (index !== 16 || otherCardsHaveOne)
+            cardCount(index) < 2 && (index !== specialCardIndex || regularCardsHaveOne)
           );
         }
         if (!eligible.length) {

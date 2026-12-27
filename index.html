@@ -3229,58 +3229,70 @@ body {
 
   
 
-    /* Mobile scrolling fix: keep the farm page in normal document flow so the
-       Seed Market and every purchase button remain reachable on touch screens. */
+    /* Choose Seed: allow the seed list to scroll independently on small screens. */
+    .plant-picker {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      touch-action: pan-y;
+    }
+
+    .plant-picker-box {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      max-height: calc(100vh - 36px);
+      max-height: calc(100dvh - 36px);
+      overflow: hidden;
+    }
+
+    .plant-choice-list {
+      min-height: 0;
+      max-height: min(52vh, 420px);
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      padding: 2px 4px 8px 0;
+    }
+
     @media (max-width: 700px) {
-      html, body {
-        height: auto !important;
-        min-height: 100%;
-        overflow-x: hidden !important;
-        overflow-y: auto !important;
-        -webkit-overflow-scrolling: touch;
-        overscroll-behavior-y: auto;
+      .plant-picker {
+        align-items: center;
+        justify-content: center;
+        padding: 12px;
       }
-
-      #game.active {
-        display: block !important;
-        height: auto !important;
-        min-height: 100svh;
-        overflow: visible !important;
+      .plant-picker-box {
+        width: min(420px, 100%);
+        max-height: calc(100vh - 24px);
+        max-height: calc(100dvh - 24px);
+        padding: 18px;
       }
-
-      main.wrap > section.screen.active#game {
-        display: block !important;
-        min-height: 0 !important;
-        height: auto !important;
-        padding: 34px 0 calc(120px + env(safe-area-inset-bottom)) !important;
-        overflow: visible !important;
+      .plant-choice-list {
+        max-height: min(55vh, 460px);
+        max-height: min(55dvh, 460px);
       }
-
-      #game .cosmic-shell,
-      #game .game-panel.active,
-      #game #panel-farm {
-        height: auto !important;
-        max-height: none !important;
-        overflow: visible !important;
-      }
-
-      #game .shop-row {
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        align-items: stretch;
-      }
-
-      #game .shop-item {
-        min-width: 0;
-        overflow-wrap: anywhere;
-      }
-
-      #game .shop-item button {
-        min-height: 42px;
-        touch-action: manipulation;
+      .plant-choice {
+        flex: 0 0 auto;
+        min-height: 62px;
       }
     }
 
-  </style>
+    /* Consistent tactile press feedback for every enabled button (Buy, Sell, tabs, etc.). */
+    button:not(:disabled) {
+      transition: transform 140ms ease, filter 140ms ease, box-shadow 140ms ease;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    button:not(:disabled):active {
+      transform: scale(0.95);
+      filter: brightness(0.92);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      button:not(:disabled) { transition-duration: 0.01ms; }
+    }
+
+</style>
 </head>
 
 <body>

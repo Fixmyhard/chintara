@@ -1,66 +1,602 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5e8ff">
-  <title>Chintara's Card Collection ♡</title>
+  <title>Cosmic Valley - Card Collection ♡</title>
+
   <style>
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:32px 16px 56px;font-family:Arial,sans-serif;color:#425c73;background:linear-gradient(155deg,#9fc9eb,#e5effb 58%,#f8e7ef)}
-    main{max-width:980px;margin:auto}.panel{padding:clamp(20px,4vw,36px);border:1px solid #ffffffc9;border-radius:28px;background:#ffffffb8;box-shadow:0 18px 55px #426b8b25;backdrop-filter:blur(12px)}
-    h1{font-family:Georgia,serif;font-weight:500;text-align:center;margin:4px 0 8px;color:#41698a}.sub{text-align:center;color:#6f879c;margin:0 0 22px}
-    .status{text-align:center;font-size:13px;color:#6f879c;margin-bottom:22px}.summary{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:24px}
-    .pill{background:#e8f3fc;border:1px solid white;border-radius:15px;padding:10px 16px;font-size:14px}
-    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:16px}
-    .tile{border:1px solid #ffffffd9;border-radius:18px;padding:9px;background:#ffffffb8;text-align:center;box-shadow:0 8px 22px #426b8b14}
-    .photo{aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:linear-gradient(145deg,#e8f3fc,#ffe6ef);display:grid;place-items:center}
-    .photo img{width:100%;height:100%;object-fit:cover;display:block}.locked{font-size:42px;color:#9bb4ca}
-    .name{font-weight:700;margin:10px 0 4px}.count{font-size:13px;color:#71889b;margin:0 0 3px}
-    button{display:block;margin:22px auto 0;border:0;border-radius:999px;padding:11px 20px;background:#dceefa;color:#41698a;font-weight:700;cursor:pointer}
-    @media(max-width:420px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{padding:7px}}
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 32px 16px 56px;
+      font-family: Arial, sans-serif;
+      color: #425c73;
+      background: linear-gradient(155deg,#9fc9eb,#e5effb 58%,#f8e7ef);
+    }
+
+    main { max-width: 980px; margin: auto; }
+
+    .panel {
+      padding: clamp(20px,4vw,36px);
+      border: 1px solid #ffffffc9;
+      border-radius: 28px;
+      background: #ffffffb8;
+      box-shadow: 0 18px 55px #426b8b25;
+      backdrop-filter: blur(12px);
+    }
+
+    h1 {
+      font-family: Georgia,serif;
+      font-weight: 500;
+      text-align: center;
+      margin: 4px 0 8px;
+      color: #41698a;
+    }
+
+    .sub {
+      text-align: center;
+      color: #6f879c;
+      margin: 0 0 22px;
+    }
+
+    .status {
+      text-align: center;
+      font-size: 13px;
+      color: #6f879c;
+      margin-bottom: 22px;
+    }
+
+    .player-box {
+      max-width: 420px;
+      margin: 0 auto 24px;
+    }
+
+    .player-label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 8px;
+      color: #587b98;
+    }
+
+    select {
+      width: 100%;
+      padding: 13px 15px;
+      border: 1px solid white;
+      border-radius: 14px;
+      outline: none;
+      background: #e8f3fc;
+      color: #41698a;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .summary {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .pill {
+      background: #e8f3fc;
+      border: 1px solid white;
+      border-radius: 15px;
+      padding: 10px 16px;
+      font-size: 14px;
+    }
+
+    .player-id {
+      text-align: center;
+      font-size: 11px;
+      color: #91a6b8;
+      margin: -12px 0 22px;
+      word-break: break-all;
+    }
+
+    .section-title {
+      font-family: Georgia,serif;
+      color: #41698a;
+      font-size: 21px;
+      font-weight: normal;
+      margin: 26px 0 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill,minmax(145px,1fr));
+      gap: 16px;
+    }
+
+    .tile {
+      border: 1px solid #ffffffd9;
+      border-radius: 18px;
+      padding: 9px;
+      background: #ffffffb8;
+      text-align: center;
+      box-shadow: 0 8px 22px #426b8b14;
+    }
+
+    .photo {
+      aspect-ratio: 3/4;
+      border-radius: 12px;
+      overflow: hidden;
+      background: linear-gradient(145deg,#e8f3fc,#ffe6ef);
+      display: grid;
+      place-items: center;
+    }
+
+    .photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .locked {
+      font-size: 42px;
+      color: #9bb4ca;
+    }
+
+    .name {
+      font-weight: 700;
+      margin: 10px 0 4px;
+    }
+
+    .count {
+      font-size: 13px;
+      color: #71889b;
+      margin: 0 0 8px;
+    }
+
+    .acquired {
+      font-size: 11px;
+      color: #8198aa;
+      line-height: 1.5;
+      padding-top: 7px;
+      border-top: 1px solid #e5edf5;
+      text-align: left;
+    }
+
+    .history {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid #ffffff;
+    }
+
+    .history-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 13px;
+      background: #eaf4fc;
+      font-size: 12px;
+    }
+
+    .history-date {
+      color: #8198aa;
+      text-align: right;
+    }
+
+    .empty {
+      text-align: center;
+      color: #8ca1b3;
+      padding: 24px 10px;
+      font-size: 13px;
+    }
+
+    button {
+      display: block;
+      margin: 22px auto 0;
+      border: 0;
+      border-radius: 999px;
+      padding: 11px 20px;
+      background: #dceefa;
+      color: #41698a;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    @media(max-width:420px) {
+      .grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 10px;
+      }
+
+      .tile { padding: 7px; }
+
+      .history-item {
+        align-items: flex-start;
+      }
+    }
   </style>
 </head>
+
 <body>
-<main><section class="panel">
-  <h1>Chintara's Collection ♡</h1>
+<main>
+<section class="panel">
+
+  <h1>Cosmic Valley ♡</h1>
   <p class="sub">A little gallery of collected memories ✨</p>
-  <div class="status" id="status">Connecting to the collection…</div>
-  <div class="summary">
-    <div class="pill">Cards found: <strong id="found">—</strong>/19</div>
-    <div class="pill">Total copies: <strong id="copies">—</strong></div>
+
+  <div class="status" id="status">
+    Connecting to developer dashboard…
   </div>
+
+  <div class="player-box">
+    <label class="player-label" for="playerSelect">
+      Select Player Collection
+    </label>
+    <select id="playerSelect" disabled>
+      <option>Loading players...</option>
+    </select>
+  </div>
+
+  <div class="summary">
+    <div class="pill">
+      Cards found: <strong id="found">—</strong>/19
+    </div>
+    <div class="pill">
+      Total copies: <strong id="copies">—</strong>
+    </div>
+    <div class="pill">
+      Unique cards: <strong id="unique">—</strong>
+    </div>
+  </div>
+
+  <div class="player-id" id="playerId"></div>
+
+  <h2 class="section-title">Card Collection ✨</h2>
   <div class="grid" id="grid"></div>
+
+  <div class="history">
+    <h2 class="section-title">Acquisition History ♡</h2>
+    <div class="history-list" id="historyList">
+      <div class="empty">Select a player to view history.</div>
+    </div>
+  </div>
+
   <button id="refresh" type="button">Refresh collection ↻</button>
-</section></main>
+
+</section>
+</main>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-  const SUPABASE_URL = 'https://rdhlttdqdvxgztuixhbe.supabase.co';
-  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_5N6DszQXrVAoTGcwZB-Aiw_aHMGS3KX';
-  const photos = Array.from({length:19}, (_,i) => `assets/foto${i+1}.jpg`);
-  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-  const grid = document.getElementById('grid');
-  async function loadCollection(){
-    const status = document.getElementById('status');
-    status.textContent = 'Updating collection…';
-    const {data,error} = await client.from('card_collection').select('card_index,quantity,updated_at').order('card_index');
-    if(error){status.textContent = 'Could not load cards: '+error.message;return;}
-    const quantities = Array(19).fill(0);
-    (data||[]).forEach(row=>{if(Number.isInteger(row.card_index)&&row.card_index>=0&&row.card_index<19) quantities[row.card_index]=Math.max(0,Number(row.quantity)||0)});
-    const found = quantities.filter(q=>q>0).length;
-    document.getElementById('found').textContent=found;
-    document.getElementById('copies').textContent=quantities.reduce((a,b)=>a+b,0);
-    grid.innerHTML = quantities.map((count,i)=>`
-      <article class="tile">
-        <div class="photo">${count>0?`<img src="${photos[i]}" alt="Memory card ${i+1}">`:'<span class="locked">?</span>'}</div>
-        <div class="name">Card ${String(i+1).padStart(2,'0')}</div>
-        <p class="count">${count>0?`Owned ×${count}`:'Not discovered'}</p>
-      </article>`).join('');
-    const latest = (data||[]).reduce((max,row)=>Math.max(max,new Date(row.updated_at||0).getTime()),0);
-    status.textContent = latest ? 'Last card update: '+new Date(latest).toLocaleString() : 'Waiting for Chintara to collect the first card.';
+  const SUPABASE_URL =
+    'https://rdhlttdqdvxgztuixhbe.supabase.co';
+
+  const SUPABASE_PUBLISHABLE_KEY =
+    'sb_publishable_5N6DszQXrVAoTGcwZB-Aiw_aHMGS3KX';
+
+  const DEVELOPER_ID =
+    '0a188874-64de-4cf6-a8cb-61aa68a69752';
+
+  const photos = Array.from(
+    { length: 19 },
+    (_, i) => `assets/foto${i + 1}.jpg`
+  );
+
+  const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
+
+  const $ = id => document.getElementById(id);
+
+  let currentPlayerId = null;
+  let playerRows = [];
+  let historyRows = [];
+  let refreshTimer = null;
+
+  function formatDate(value) {
+    if (!value) return 'Belum tersedia';
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+      return 'Belum tersedia';
+    }
+
+    return date.toLocaleString('id-ID', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
   }
-  document.getElementById('refresh').addEventListener('click',loadCollection);
-  loadCollection();
-  setInterval(loadCollection,15000);
+
+  function playerName(id) {
+    if (id === DEVELOPER_ID) return 'Developer';
+
+    return 'Player ' + id.slice(0, 8);
+  }
+
+  async function initialize() {
+    $('status').textContent = 'Checking developer session…';
+
+    const { data, error } = await client.auth.getSession();
+
+    if (error) {
+      $('status').textContent =
+        'Session error: ' + error.message;
+      return;
+    }
+
+    const session = data.session;
+
+    if (!session) {
+      $('status').textContent =
+        'Developer session not found. Open the game first in this browser and same domain.';
+      return;
+    }
+
+    if (session.user.id !== DEVELOPER_ID) {
+      $('status').textContent =
+        'Access denied: this browser is not using the registered developer account.';
+      return;
+    }
+
+    $('status').textContent =
+      'Developer connected successfully ♡';
+
+    await loadPlayers();
+  }
+
+  async function loadPlayers() {
+    $('status').textContent = 'Loading player collections…';
+
+    const { data, error } = await client
+      .from('card_collection')
+      .select('player_id,card_index,quantity,updated_at')
+      .order('card_index');
+
+    if (error) {
+      $('status').textContent =
+        'Could not load collections: ' + error.message;
+      return;
+    }
+
+    const grouped = new Map();
+
+    (data || []).forEach(row => {
+      if (!grouped.has(row.player_id)) {
+        grouped.set(row.player_id, []);
+      }
+
+      grouped.get(row.player_id).push(row);
+    });
+
+    playerRows = Array.from(grouped.entries()).map(
+      ([id, rows]) => ({
+        id,
+        rows,
+        total: rows.reduce(
+          (sum, row) => sum + Math.max(0, Number(row.quantity) || 0),
+          0
+        )
+      })
+    );
+
+    playerRows.sort((a, b) => {
+      if (a.id === DEVELOPER_ID) return -1;
+      if (b.id === DEVELOPER_ID) return 1;
+      return b.total - a.total;
+    });
+
+    const select = $('playerSelect');
+    const previous = currentPlayerId;
+
+    select.innerHTML = '';
+
+    playerRows.forEach(player => {
+      const option = document.createElement('option');
+      option.value = player.id;
+      option.textContent =
+        playerName(player.id) +
+        ' — ' + player.total + ' copies';
+
+      select.appendChild(option);
+    });
+
+    select.disabled = playerRows.length === 0;
+
+    if (!playerRows.length) {
+      currentPlayerId = null;
+      renderEmpty();
+      $('status').textContent =
+        'No player collections found yet.';
+      return;
+    }
+
+    currentPlayerId = playerRows.some(p => p.id === previous)
+      ? previous
+      : playerRows[0].id;
+
+    select.value = currentPlayerId;
+
+    await loadSelectedPlayer();
+  }
+
+  async function loadSelectedPlayer() {
+    if (!currentPlayerId) return;
+
+    $('status').textContent =
+      'Updating ' + playerName(currentPlayerId) + ' collection…';
+
+    const player = playerRows.find(
+      p => p.id === currentPlayerId
+    );
+
+    if (!player) return;
+
+    const quantities = Array(19).fill(0);
+    const updatedDates = Array(19).fill(null);
+
+    player.rows.forEach(row => {
+      const index = Number(row.card_index);
+
+      if (Number.isInteger(index) && index >= 0 && index < 19) {
+        quantities[index] = Math.max(
+          0,
+          Number(row.quantity) || 0
+        );
+
+        updatedDates[index] = row.updated_at;
+      }
+    });
+
+    const found = quantities.filter(q => q > 0).length;
+    const copies = quantities.reduce((a, b) => a + b, 0);
+
+    $('found').textContent = found;
+    $('copies').textContent = copies;
+    $('unique').textContent = found;
+    $('playerId').textContent =
+      'Player ID: ' + currentPlayerId;
+
+    renderCards(quantities, updatedDates);
+    await loadHistory();
+
+    $('status').textContent =
+      playerName(currentPlayerId) + ' collection updated ♡';
+  }
+
+  function renderCards(quantities, updatedDates) {
+    $('grid').innerHTML = quantities.map((count, i) => {
+      const dateText = count > 0
+        ? 'Last sync: ' + formatDate(updatedDates[i])
+        : 'Not discovered';
+
+      return `
+        <article class="tile">
+          <div class="photo">
+            ${
+              count > 0
+                ? `<img src="${photos[i]}" alt="Memory card ${i + 1}">`
+                : '<span class="locked">?</span>'
+            }
+          </div>
+
+          <div class="name">
+            Card ${String(i + 1).padStart(2, '0')}
+          </div>
+
+          <p class="count">
+            ${count > 0 ? `Owned ×${count}` : 'Not discovered'}
+          </p>
+
+          <div class="acquired">
+            ${dateText}
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  async function loadHistory() {
+    const list = $('historyList');
+
+    const { data, error } = await client
+      .from('card_acquisition_events')
+      .select('id,card_index,acquired_at')
+      .eq('player_id', currentPlayerId)
+      .order('acquired_at', { ascending: false })
+      .limit(100);
+
+    if (error) {
+      list.innerHTML = `
+        <div class="empty">
+          Riwayat perolehan belum tersedia.
+          Pastikan tabel card_acquisition_events dan policy-nya sudah dibuat.
+        </div>
+      `;
+      return;
+    }
+
+    historyRows = data || [];
+
+    if (!historyRows.length) {
+      list.innerHTML = `
+        <div class="empty">
+          Belum ada riwayat perolehan kartu.
+          Riwayat akan tercatat setelah fitur pencatatan dipasang pada game.
+        </div>
+      `;
+      return;
+    }
+
+    list.innerHTML = historyRows.map(event => {
+      const index = Number(event.card_index);
+
+      return `
+        <div class="history-item">
+          <strong>
+            Card ${String(index + 1).padStart(2, '0')}
+          </strong>
+
+          <span class="history-date">
+            ${formatDate(event.acquired_at)}
+          </span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderEmpty() {
+    $('found').textContent = '0';
+    $('copies').textContent = '0';
+    $('unique').textContent = '0';
+    $('playerId').textContent = '';
+    $('grid').innerHTML =
+      '<div class="empty">No collection data.</div>';
+    $('historyList').innerHTML =
+      '<div class="empty">No acquisition history.</div>';
+  }
+
+  $('playerSelect').addEventListener('change', async event => {
+    currentPlayerId = event.target.value;
+    await loadSelectedPlayer();
+  });
+
+  $('refresh').addEventListener('click', async () => {
+    $('refresh').disabled = true;
+
+    try {
+      await loadPlayers();
+    } finally {
+      $('refresh').disabled = false;
+    }
+  });
+
+  initialize();
+
+  refreshTimer = setInterval(() => {
+    if (currentPlayerId) {
+      loadPlayers();
+    }
+  }, 15000);
 </script>
+
 </body>
 </html>

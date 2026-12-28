@@ -305,6 +305,7 @@
 
   let currentPlayerId = null;
   let playerRows = [];
+  let profileNames = new Map();
   let historyRows = [];
   let refreshTimer = null;
 
@@ -328,8 +329,7 @@
 
   function playerName(id) {
     if (id === DEVELOPER_ID) return 'Developer';
-
-    return 'Player ' + id.slice(0, 8);
+    return profileNames.get(id) || ('Player ' + id.slice(0, 8));
   }
 
   async function initialize() {
@@ -375,6 +375,20 @@
       $('status').textContent =
         'Could not load collections: ' + error.message;
       return;
+    }
+
+    // Load public-to-developer profile labels separately from card quantities.
+    const { data: profiles, error: profileError } = await client
+      .from('player_profiles')
+      .select('player_id,username');
+
+    profileNames = new Map();
+    if (!profileError) {
+      (profiles || []).forEach(profile => {
+        if (profile.username) profileNames.set(profile.player_id, profile.username);
+      });
+    } else {
+      console.warn('Could not load player usernames:', profileError.message);
     }
 
     const grouped = new Map();
@@ -473,7 +487,7 @@
     $('copies').textContent = copies;
     $('unique').textContent = found;
     $('playerId').textContent =
-      'Player ID: ' + currentPlayerId;
+      (playerName(currentPlayerId) + ' · Player ID: ' + currentPlayerId);
 
     renderCards(quantities, updatedDates);
     await loadHistory();

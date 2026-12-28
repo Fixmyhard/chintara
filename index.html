@@ -3443,6 +3443,15 @@ body {
         <p>Grow a little farm, raise your tiny dinosaur, and collect precious memories.</p>
       </div>
       <div class="cosmic-shell">
+        <div class="player-profile-card" style="max-width:720px;margin:0 auto 16px;padding:16px 18px;border:1px solid #ffffffd9;border-radius:20px;background:#ffffffb8;box-shadow:0 8px 24px #476d8b16;">
+          <div style="font-weight:700;color:#41698a;margin-bottom:6px;">Your player name ♡</div>
+          <p style="font-size:.84rem;color:#6f879c;margin:0 0 12px;">Choose a username so your collection is easier to recognize.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="playerUsernameInput" type="text" maxlength="20" autocomplete="nickname" placeholder="Enter username (3–20 characters)" style="flex:1;min-width:190px;padding:11px 13px;border:1px solid #d7e6f3;border-radius:12px;background:#fff;color:#425c73;font:inherit;">
+            <button id="savePlayerUsername" type="button" class="cosmic-btn">Save name ♡</button>
+          </div>
+          <div id="playerUsernameStatus" role="status" aria-live="polite" style="font-size:.78rem;color:#71889b;margin-top:8px;">Loading player profile…</div>
+        </div>
         <div class="game-top">
           <div class="game-brand">
             <h3>🌙 Cosmic Valley</h3><small id="levelLabel">Valley Keeper · Level 1</small>
@@ -3790,6 +3799,65 @@ No matter where life takes us, some things are simply too precious to fade.</p>
       let cardSyncClient = null;
       let cardSyncUserId = null;
       let cardSyncReady = null;
+      let currentPlayerUsername = '';
+
+      async function loadPlayerProfile() {
+        if (!cardSyncClient || !cardSyncUserId) return;
+        const input = document.getElementById('playerUsernameInput');
+        const status = document.getElementById('playerUsernameStatus');
+        const { data, error } = await cardSyncClient
+          .from('player_profiles')
+          .select('username')
+          .eq('player_id', cardSyncUserId)
+          .maybeSingle();
+
+        if (error) {
+          if (status) status.textContent = 'Profile could not be loaded. Please try again later.';
+          console.warn('Player profile load failed:', error.message);
+          return;
+        }
+        currentPlayerUsername = data?.username || '';
+        if (input) input.value = currentPlayerUsername;
+        if (status) status.textContent = currentPlayerUsername
+          ? `Your name is saved as ${currentPlayerUsername}.`
+          : 'No username yet. Add one so your collection is recognizable.';
+      }
+
+      async function savePlayerUsername() {
+        const input = document.getElementById('playerUsernameInput');
+        const status = document.getElementById('playerUsernameStatus');
+        const button = document.getElementById('savePlayerUsername');
+        if (!cardSyncClient || !cardSyncUserId) {
+          if (status) status.textContent = 'Player session is not ready yet. Please reload the game.';
+          return;
+        }
+        const username = (input?.value || '').trim().replace(/\s+/g, ' ');
+        if (username.length < 3 || username.length > 20) {
+          if (status) status.textContent = 'Username must be 3–20 characters.';
+          return;
+        }
+        if (!/^[\p{L}\p{N}_ .-]+$/u.test(username)) {
+          if (status) status.textContent = 'Use letters, numbers, spaces, dots, underscores, or hyphens only.';
+          return;
+        }
+        if (button) button.disabled = true;
+        if (status) status.textContent = 'Saving username…';
+        const { error } = await cardSyncClient
+          .from('player_profiles')
+          .upsert({
+            player_id: cardSyncUserId,
+            username,
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'player_id' });
+        if (button) button.disabled = false;
+        if (error) {
+          if (status) status.textContent = 'Could not save username. Please try again.';
+          console.warn('Player username save failed:', error.message);
+          return;
+        }
+        currentPlayerUsername = username;
+        if (status) status.textContent = `Saved! Your collection will appear as ${username}. ♡`;
+      }
 
       async function initializeCardSync() {
         if (!window.supabase || !window.supabase.createClient) {
@@ -3809,7 +3877,10 @@ No matter where life takes us, some things are simply too precious to fade.</p>
         }
         cardSyncUserId = session && session.user ? session.user.id : null;
         console.log('DEVELOPER PLAYER ID:', cardSyncUserId);
-        if (cardSyncUserId) await syncCardCollection();
+        if (cardSyncUserId) {
+          await loadPlayerProfile();
+          await syncCardCollection();
+        }
       }
 
       async function syncCardCollection() {
@@ -3828,6 +3899,10 @@ No matter where life takes us, some things are simply too precious to fade.</p>
 
       cardSyncReady = initializeCardSync().catch(error => {
         console.warn('Card sync initialization failed:', error);
+      });
+      document.getElementById('savePlayerUsername')?.addEventListener('click', savePlayerUsername);
+      document.getElementById('playerUsernameInput')?.addEventListener('keydown', event => {
+        if (event.key === 'Enter') savePlayerUsername();
       });
       function load() { try { const raw = JSON.parse(localStorage.getItem(KEY)); if (!raw) return blank(); const base = blank(); const seeds = typeof raw.seeds === 'number' ? { ...base.seeds, moonberry: raw.seeds } : { ...base.seeds, ...(raw.seeds || {}) }; const oldPlots = Array.isArray(raw.plots) ? raw.plots : []; const plots = base.plots.map((p, i) => ({ ...p, ...(oldPlots[i] || {}) })); const cards = { ...(raw.cards || {}) }; if (raw.cardPoolVersion !== 2) { if (Number(cards[16]) > 0) { cards[18] = (Number(cards[18]) || 0) + Number(cards[16]); delete cards[16]; } } return { ...base, ...raw, seeds, fertilizer: Math.max(0, Number(raw.fertilizer) || 0), pet: { ...base.pet, ...raw.pet }, stats: { ...base.stats, ...raw.stats }, plots, produce: { ...base.produce, ...(raw.produce || {}) }, cards, cardPoolVersion: 2, claimed: raw.claimed || {}, trailBest: Math.max(0, Number(raw.trailBest) || 0), trailBoosts: { ...base.trailBoosts, ...(raw.trailBoosts || {}) } } } catch (e) { return blank() } }
       function save() { state.lastSeen = Date.now(); localStorage.setItem(KEY, JSON.stringify(state)) }

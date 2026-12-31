@@ -4107,52 +4107,89 @@ No matter where life takes us, some things are simply too precious to fade.</p>
         box.querySelectorAll('.reveal-confetti').forEach(node => node.remove());
       }
       function revealCard() {
-        // Kartu biasa 01–18 masing-masing maksimal 2 salinan dari harvest.
-        // Begitu semua kartu biasa 01–18 sudah dimiliki minimal 1 kali,
-        // hadiah harvest berikutnya dijamin kartu spesial 19 (foto19.jpg).
-        const cardCount = index => Math.max(0, Number(state.cards[index]) || 0);
-        const regularCardsHaveOne = photoFiles.slice(0, 18).every((_, index) => cardCount(index) >= 1);
-        const specialCardIndex = 18;
-        let eligible;
+        // Indeks kartu di state.cards dan photoFiles dimulai dari 0:
+        // Memory 01 = 0, ... Memory 18 = 17, Memory 19 / foto19.jpg = 18.
+        const REGULAR_CARD_COUNT = 18;
+        const SPECIAL_CARD_INDEX = 18;
+        const MAX_CARD_COPIES = 2;
 
-        if (regularCardsHaveOne) {
-          // Jaminan 100% kartu 19 mulai harvest berikutnya.
-          // Tetap hormati batas maksimal 2 salinan kartu spesial.
-          eligible = cardCount(specialCardIndex) < 2 ? [specialCardIndex] : [];
+        const getCardCount = index => {
+          const value = Number(state.cards?.[index] ?? 0);
+          return Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
+        };
+
+        // Syarat: semua kartu biasa 01–18 sudah dimiliki minimal 1 salinan.
+        const allRegularCardsCollected = Array.from(
+          { length: REGULAR_CARD_COUNT },
+          (_, index) => index
+        ).every(index => getCardCount(index) >= 1);
+
+        let selectedIndex;
+
+        if (allRegularCardsCollected) {
+          // Setelah syarat terpenuhi, jangan lakukan undian lagi:
+          // hadiah kartu selanjutnya selalu foto19.jpg sampai jumlahnya 2.
+          if (getCardCount(SPECIAL_CARD_INDEX) >= MAX_CARD_COPIES) {
+            toast('Memory 19 has reached its 2-card limit! ✨');
+            return;
+          }
+          selectedIndex = SPECIAL_CARD_INDEX;
         } else {
-          // Sebelum koleksi kartu biasa lengkap, kartu 19 belum boleh muncul.
-          eligible = photoFiles.slice(0, 18)
-            .map((_, index) => index)
-            .filter(index => cardCount(index) < 2);
-        }
-        if (!eligible.length) {
-          toast('All available memory cards have reached their 2-card limit! ✨');
-          return;
-        }
-        const i = eligible[Math.floor(Math.random() * eligible.length)];
-        state.cards[i] = cardCount(i) + 1;
-        if (cardSyncReady) {
-    cardSyncReady.then(async () => {
-        if (!cardSyncClient || !cardSyncUserId) return;
+          // Sebelum semua kartu 01–18 lengkap, hanya kartu biasa yang diundi.
+          const availableRegularCards = Array.from(
+            { length: REGULAR_CARD_COUNT },
+            (_, index) => index
+          ).filter(index => getCardCount(index) < MAX_CARD_COPIES);
 
-        const { error } = await cardSyncClient
-            .from('card_acquisition_events')
-            .insert({
+          if (!availableRegularCards.length) {
+            toast('All available memory cards have reached their 2-card limit! ✨');
+            return;
+          }
+
+          selectedIndex = availableRegularCards[
+            Math.floor(Math.random() * availableRegularCards.length)
+          ];
+        }
+
+        const i = selectedIndex;
+        state.cards[i] = getCardCount(i) + 1;
+
+        if (cardSyncReady) {
+          cardSyncReady.then(async () => {
+            if (!cardSyncClient || !cardSyncUserId) return;
+
+            const { error } = await cardSyncClient
+              .from('card_acquisition_events')
+              .insert({
                 player_id: cardSyncUserId,
                 card_index: i
-            });
+              });
 
-        if (error) {
-            console.warn('Card acquisition history failed:', error.message);
+            if (error) {
+              console.warn('Card acquisition history failed:', error.message);
+            }
+          });
         }
-    });
-}
-        if (cardSyncReady) cardSyncReady.then(syncCardCollection).catch(() => {});
+
+        if (cardSyncReady) {
+          cardSyncReady.then(syncCardCollection).catch(() => {});
+        }
+
         const sfx = document.getElementById('cardDropSfx');
-        if (sfx) { try { sfx.currentTime = 0; const play = sfx.play(); if (play && play.catch) play.catch(() => { }); } catch (e) { } }
+        if (sfx) {
+          try {
+            sfx.currentTime = 0;
+            const play = sfx.play();
+            if (play && play.catch) play.catch(() => {});
+          } catch (e) {}
+        }
+
         const box = document.getElementById('cardReveal');
         const inner = document.getElementById('revealInner');
-        inner.innerHTML = `<div class="reveal-inner-content"><div class="reveal-title">✦ LEGENDARY! ✦</div><div class="photo-card"><img src="${photoFiles[i]}" alt="Legendary photo card ${i + 1}"></div><div class="reveal-title">MEMORY ${String(i + 1).padStart(2, '0')} ✨</div><div class="reveal-sub">${state.cards[i] > 1 ? 'Duplicate discovered · collection count +1' : 'A new precious memory has joined your gallery.'}<br>Rarity: LEGENDARY · ${photoFiles.length}/${photoFiles.length} cards are Legendary</div><button class="pill reveal-next" id="nextReveal" type="button">Next ✨</button></div>`;
+        const isSpecialCard = i === SPECIAL_CARD_INDEX;
+
+        inner.innerHTML = `<div class="reveal-inner-content"><div class="reveal-title">✦ LEGENDARY! ✦</div><div class="photo-card"><img src="${photoFiles[i]}" alt="Legendary photo card ${i + 1}"></div><div class="reveal-title">MEMORY ${String(i + 1).padStart(2, '0')} ✨</div><div class="reveal-sub">${state.cards[i] > 1 ? 'Duplicate discovered · collection count +1' : 'A new precious memory has joined your gallery.'}<br>${isSpecialCard ? 'SPECIAL GUARANTEED · foto19.jpg' : 'Rarity: LEGENDARY'} · ${photoFiles.length}/${photoFiles.length} cards are Legendary</div><button class="pill reveal-next" id="nextReveal" type="button">Next ✨</button></div>`;
+
         box.classList.add('open');
         launchLegendaryConfetti(box);
         document.getElementById('nextReveal').onclick = closeCardReveal;

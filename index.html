@@ -4108,19 +4108,22 @@ No matter where life takes us, some things are simply too precious to fade.</p>
       }
       function revealCard() {
         // Kartu biasa 01–18 masing-masing maksimal 2 salinan dari harvest.
-        // Kartu spesial 19 (foto19.jpg) baru masuk pool setelah semua kartu 01–18 minimal punya 1.
-        // Jika semua kartu 01–18 sudah minimal 2, kartu 19 menjadi hadiah wajib.
+        // Begitu semua kartu biasa 01–18 sudah dimiliki minimal 1 kali,
+        // hadiah harvest berikutnya dijamin kartu spesial 19 (foto19.jpg).
         const cardCount = index => Math.max(0, Number(state.cards[index]) || 0);
         const regularCardsHaveOne = photoFiles.slice(0, 18).every((_, index) => cardCount(index) >= 1);
-        const regularCardsHaveTwo = photoFiles.slice(0, 18).every((_, index) => cardCount(index) >= 2);
         const specialCardIndex = 18;
         let eligible;
-        if (regularCardsHaveTwo) {
+
+        if (regularCardsHaveOne) {
+          // Jaminan 100% kartu 19 mulai harvest berikutnya.
+          // Tetap hormati batas maksimal 2 salinan kartu spesial.
           eligible = cardCount(specialCardIndex) < 2 ? [specialCardIndex] : [];
         } else {
-          eligible = photoFiles.map((_, index) => index).filter(index =>
-            cardCount(index) < 2 && (index !== specialCardIndex || regularCardsHaveOne)
-          );
+          // Sebelum koleksi kartu biasa lengkap, kartu 19 belum boleh muncul.
+          eligible = photoFiles.slice(0, 18)
+            .map((_, index) => index)
+            .filter(index => cardCount(index) < 2);
         }
         if (!eligible.length) {
           toast('All available memory cards have reached their 2-card limit! ✨');

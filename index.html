@@ -3292,6 +3292,45 @@ body {
       button:not(:disabled) { transition-duration: 0.01ms; }
     }
 
+
+    /* Photo viewer: pastikan modal selalu berada di atas semua elemen halaman. */
+    #modal.modal {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(20, 24, 43, .88);
+      cursor: zoom-out;
+    }
+    #modal.modal.open { display: flex; }
+    #modal .modal-inner {
+      position: relative;
+      width: min(900px, 95vw);
+      max-height: 90svh;
+      cursor: default;
+    }
+    #modal #modalImage {
+      display: block;
+      max-width: 100%;
+      max-height: 82svh;
+      width: auto;
+      height: auto;
+      margin: auto;
+      object-fit: contain;
+      border-radius: 12px;
+    }
+    #modal .close { z-index: 2; }
+    #modal .prev, #modal .next { z-index: 2; }
+    @media (max-width: 700px) {
+      #modal .modal-inner { width: 100%; }
+      #modal #modalImage { max-width: 100%; max-height: 78svh; }
+      #modal .prev { left: 7px; }
+      #modal .next { right: 7px; }
+      #modal .close { right: 5px; top: 5px; }
+    }
 </style>
 </head>
 
@@ -3671,27 +3710,53 @@ No matter where life takes us, some things are simply too precious to fade.</p>
     let currentPhoto = 0;
     // Diisi ulang oleh renderAlbum() berdasarkan photocard yang sudah dimiliki.
     let unlockedAlbumIndices = [];
+    function refreshUnlockedPhotos() {
+      // Baca status terbaru dari album supaya modal selalu sinkron dengan koleksi.
+      unlockedAlbumIndices = Array.from(document.querySelectorAll('.album .polaroid.is-unlocked'))
+        .map(card => Number(card.dataset.index))
+        .filter(index => Number.isInteger(index) && index >= 0 && !!photoFiles[index]);
+      return unlockedAlbumIndices;
+    }
+
     function showPhoto(i) {
+      refreshUnlockedPhotos();
       if (!unlockedAlbumIndices.length) return;
-      let position = unlockedAlbumIndices.indexOf(i);
-      if (position < 0) position = 0;
+
+      let position = unlockedAlbumIndices.indexOf(Number(i));
+      if (position < 0) return; // Foto yang belum dimiliki tidak boleh dibuka.
+
       currentPhoto = unlockedAlbumIndices[position];
       modalImage.src = photoFiles[currentPhoto];
+      modalImage.alt = `Foto kenangan ${currentPhoto + 1}`;
       modalCount.textContent = `${position + 1} / ${unlockedAlbumIndices.length}`;
       modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
     }
+
     function stepPhoto(direction) {
+      refreshUnlockedPhotos();
       if (!unlockedAlbumIndices.length) return;
       let position = unlockedAlbumIndices.indexOf(currentPhoto);
+      if (position < 0) position = 0;
       position = (position + direction + unlockedAlbumIndices.length) % unlockedAlbumIndices.length;
       showPhoto(unlockedAlbumIndices[position]);
     }
-    function closePhoto() { modal.classList.remove('open'); document.body.style.overflow = '' }
-    document.querySelectorAll('.polaroid').forEach(card => card.addEventListener('click', () => {
-      if (card.classList.contains('is-locked')) return;
+
+    function closePhoto() {
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      modalImage.removeAttribute('src');
+      document.body.style.overflow = '';
+    }
+
+    // Event delegation: kartu tetap bisa dibuka walaupun status koleksi dirender ulang.
+    document.querySelector('.album')?.addEventListener('click', event => {
+      const card = event.target.closest('.polaroid');
+      if (!card || card.classList.contains('is-locked') || card.disabled) return;
+      event.preventDefault();
       showPhoto(Number(card.dataset.index));
-    }));
+    });
     document.getElementById('closeModal').addEventListener('click', closePhoto);
     document.getElementById('prevPhoto').addEventListener('click', () => stepPhoto(-1));
     document.getElementById('nextPhoto').addEventListener('click', () => stepPhoto(1));
